@@ -1,0 +1,49 @@
+plugins {
+    `kotlin-dsl`
+    `java-gradle-plugin`
+    `maven-publish`
+    alias(libs.plugins.iridium.test)
+}
+
+group = "cc.asylum"
+version = providers.gradleProperty("releaseVersion").getOrElse("0.0.1")
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    gradlePluginPortal()
+    mavenCentral()
+    maven {
+        url = uri("https://maven.iridium4j.io/releases")
+    }
+    if (rootDir.name != "iridium") {
+        mavenLocal()
+    }
+}
+
+dependencies {
+    implementation(libs.shadow)
+}
+
+gradlePlugin {
+    plugins {
+        create("iridium") {
+            id = "cc.asylum.iridium"
+            implementationClass = "cc.asylum.iridium.gradle.IridiumPlugin"
+        }
+    }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "releases"
+            url = uri("https://maven.iridium4j.io/releases")
+            credentials(PasswordCredentials::class)
+        }
+    }
+}

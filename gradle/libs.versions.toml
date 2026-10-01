@@ -1,0 +1,17 @@
+[versions]
+iridium-test = "0.0.4"
+iridium = "0.0.1"
+iridium-web-undertow = "0.0.1"
+shadow = "9.4.0"
+
+[libraries]
+iridium-web = { module = "cc.asylum:iridium-web", version.ref = "iridium" }
+iridium-log = { module = "cc.asylum:iridium-log", version.ref = "iridium" }
+iridium-codegen = { module = "cc.asylum:iridium-codegen", version.ref = "iridium" }
+iridium-config = { module = "cc.asylum:iridium-config", version.ref = "iridium" }
+iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref = "iridium-web-undertow" }
+shadow = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
+
+[plugins]
+iridium-test = { id = "iridium.test" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
