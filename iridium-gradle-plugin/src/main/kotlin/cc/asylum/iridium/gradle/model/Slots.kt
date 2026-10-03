@@ -1,0 +1,7 @@
+package cc.asylum.iridium.gradle.model
+
+object Slots {
+
+  const val WEB_SERVER: String = "web-server"
+  const val JSON: String = "json"
+}

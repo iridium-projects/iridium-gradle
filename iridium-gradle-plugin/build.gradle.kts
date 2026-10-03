@@ -35,6 +35,14 @@ gradlePlugin {
             id = "cc.asylum.iridium"
             implementationClass = "cc.asylum.iridium.gradle.IridiumPlugin"
         }
+        create("iridiumExtension") {
+            id = "iridium.extension"
+            implementationClass = "cc.asylum.iridium.gradle.author.ExtensionPlugin"
+        }
+        create("iridiumComponent") {
+            id = "iridium.component"
+            implementationClass = "cc.asylum.iridium.gradle.author.ComponentPlugin"
+        }
     }
 }
 

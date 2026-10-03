@@ -1,0 +1,37 @@
+plugins {
+    `java-platform`
+    `maven-publish`
+}
+
+group = "cc.asylum"
+version = providers.gradleProperty("releaseVersion").getOrElse("0.0.1")
+
+dependencies {
+    constraints {
+        api(libs.iridium.core)
+        api(libs.iridium.web)
+        api(libs.iridium.log)
+        api(libs.iridium.codegen)
+        api(libs.iridium.config)
+        api(libs.iridium.web.undertow)
+        api(libs.iridium.data.jimmer)
+        api(libs.avaje.jsonb)
+        api(libs.avaje.jsonb.generator)
+        api(libs.jimmer.apt)
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["javaPlatform"])
+        }
+    }
+    repositories {
+        maven {
+            name = "releases"
+            url = uri("https://maven.iridium4j.io/releases")
+            credentials(PasswordCredentials::class)
+        }
+    }
+}

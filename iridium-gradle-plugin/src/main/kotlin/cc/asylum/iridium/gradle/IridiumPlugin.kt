@@ -1,5 +1,10 @@
 package cc.asylum.iridium.gradle
 
+import cc.asylum.iridium.gradle.dependency.Declared
+import cc.asylum.iridium.gradle.resolve.Defaults
+import cc.asylum.iridium.gradle.resolve.Discovery
+import cc.asylum.iridium.gradle.resolve.Resolver
+import cc.asylum.iridium.gradle.resolve.Wiring
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -24,12 +29,15 @@ class IridiumPlugin : Plugin<Project> {
     project.repositories.maven {
       url = java.net.URI.create("https://maven.iridium4j.io/releases")
     }
+
     project.tasks.withType(JavaCompile::class.java).configureEach {
       options.compilerArgs.add("-parameters")
     }
-    addDependencies(project)
-    wireData(project)
-    wireJson(project)
+
+    addPlatform(project)
+    project.afterEvaluate {
+      wire(project)
+    }
 
     project.tasks.named("jar").configure {
       enabled = false
@@ -48,41 +56,25 @@ class IridiumPlugin : Plugin<Project> {
     }
   }
 
-  private fun addDependencies(project: Project) {
-    val version = project.findProperty("iridium.version") as String? ?: "0.0.1"
+  private fun wire(project: Project) {
+    val version = IridiumVersions.of(project)
+    val selection = Resolver.resolve(
+      discovered = Discovery.load(project),
+      declared = Declared.modules(project),
+      defaults = Defaults.components(version),
+    )
+    Wiring.apply(project, selection)
+  }
+
+  private fun addPlatform(project: Project) {
+    val version = IridiumVersions.of(project)
+    val bom = project.dependencies.platform("cc.asylum:iridium-bom:$version")
+    project.dependencies.add("implementation", bom)
+    project.dependencies.add("annotationProcessor", bom)
     project.dependencies.add("implementation", "cc.asylum:iridium:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
-  }
-
-  private fun wireData(project: Project) {
-    project.afterEvaluate {
-      val declared = project.configurations.flatMap { it.dependencies }
-      val jimmer = declared.firstOrNull { it.group == "org.babyfish.jimmer" }
-      val data = declared.firstOrNull { it.name == "iridium-data-jimmer" }
-      if (jimmer == null && data == null) {
-        return@afterEvaluate
-      }
-      val processors = project.configurations.getByName("annotationProcessor")
-      if (data != null && processors.dependencies.none { it.name == "iridium-data-jimmer" }) {
-        when (data) {
-          is ProjectDependency -> project.dependencies.add("annotationProcessor", project.project(data.path))
-          else -> project.dependencies.add(
-            "annotationProcessor",
-            "${data.group}:${data.name}:${data.version}",
-          )
-        }
-      }
-      if (processors.dependencies.none { it.name == "jimmer-apt" }) {
-        val version = jimmer?.version?.takeUnless { it.isBlank() } ?: "0.12.3"
-        project.dependencies.add("annotationProcessor", "org.babyfish.jimmer:jimmer-apt:$version")
-      }
-    }
-  }
-
-  private fun wireJson(project: Project) {
-    project.dependencies.add("annotationProcessor", "io.avaje:avaje-jsonb-generator:3.16")
   }
 }

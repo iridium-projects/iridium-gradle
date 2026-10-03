@@ -22,4 +22,5 @@ plugins {
 rootProject.name = "iridium-gradle"
 
 include("iridium")
+include("iridium-bom")
 include("iridium-gradle-plugin")

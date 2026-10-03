@@ -25,7 +25,6 @@ repositories {
 
 dependencies {
     api(libs.iridium.web)
-    api(libs.iridium.web.undertow)
     api(libs.iridium.log)
     api(libs.iridium.codegen)
     api(libs.iridium.config)
