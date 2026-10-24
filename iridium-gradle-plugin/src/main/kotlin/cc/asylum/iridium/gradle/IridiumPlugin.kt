@@ -25,6 +25,12 @@ class IridiumPlugin : Plugin<Project> {
       languageVersion.set(JavaLanguageVersion.of(25))
     }
 
+    project.repositories.maven {
+      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-public")
+    }
+    project.repositories.maven {
+      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-snapshots")
+    }
     project.repositories.mavenCentral()
     project.repositories.maven {
       url = java.net.URI.create("https://maven.iridium4j.io/releases")

@@ -22,6 +22,12 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
       toolchain.languageVersion.set(JavaLanguageVersion.of(25))
       withSourcesJar()
     }
+    project.repositories.maven {
+      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-public")
+    }
+    project.repositories.maven {
+      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-snapshots")
+    }
     project.repositories.mavenCentral()
     project.repositories.maven {
       url = java.net.URI.create("https://maven.iridium4j.io/releases")
@@ -56,8 +62,14 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         from(project.components.getByName("java"))
       }
       repositories.maven {
-        name = "releases"
-        url = java.net.URI.create("https://maven.iridium4j.io/releases")
+        name = "nexus"
+        url = java.net.URI.create(
+          if (project.version.toString().endsWith("-SNAPSHOT")) {
+            "https://nexus.int.yyuh.de/repository/maven-snapshots"
+          } else {
+            "https://nexus.int.yyuh.de/repository/maven-releases"
+          },
+        )
         credentials(PasswordCredentials::class.java)
       }
     }
