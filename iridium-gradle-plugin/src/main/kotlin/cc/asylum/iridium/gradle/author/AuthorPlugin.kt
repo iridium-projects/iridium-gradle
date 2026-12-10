@@ -2,6 +2,7 @@ package cc.asylum.iridium.gradle.author
 
 import cc.asylum.iridium.gradle.IridiumVersions
 import cc.asylum.iridium.gradle.model.Kind
+import cc.asylum.iridium.gradle.model.Slots
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.credentials.PasswordCredentials
@@ -22,12 +23,6 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
       toolchain.languageVersion.set(JavaLanguageVersion.of(25))
       withSourcesJar()
     }
-    project.repositories.maven {
-      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-public")
-    }
-    project.repositories.maven {
-      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-snapshots")
-    }
     project.repositories.mavenCentral()
     project.repositories.maven {
       url = java.net.URI.create("https://maven.iridium4j.io/releases")
@@ -37,9 +32,11 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
       options.compilerArgs.add("-parameters")
     }
     lombok(project)
-    addFramework(project)
     val spec = project.extensions.create(specName(), AuthorSpec::class.java, project)
     spec.mirrorProcessor.convention(kind == Kind.EXTENSION)
+    project.afterEvaluate {
+      addFramework(project, spec)
+    }
     val descriptorKind = kind
     val generate = project.tasks.register("generateIridiumDescriptor", DescriptorTask::class.java) {
       this.kind.set(descriptorKind)
@@ -82,20 +79,29 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
     project.dependencies.add("testAnnotationProcessor", LOMBOK)
   }
 
-  private fun addFramework(project: Project) {
+  private fun addFramework(project: Project, spec: AuthorSpec) {
     val version = IridiumVersions.of(project)
     val bom = project.dependencies.platform("cc.asylum:iridium-bom:$version")
+    val framework = frameworkModule(spec)
     project.dependencies.add("api", bom)
     project.dependencies.add("annotationProcessor", bom)
     project.dependencies.add("api", "cc.asylum:iridium-core")
-    project.dependencies.add("api", "cc.asylum:iridium-web")
+    project.dependencies.add("api", framework)
     project.dependencies.add("api", "cc.asylum:iridium-config")
     project.dependencies.add("api", "cc.asylum:iridium-log")
     project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web")
+    project.dependencies.add("annotationProcessor", framework)
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config")
+  }
+
+  private fun frameworkModule(spec: AuthorSpec): String {
+    return when (spec.provides.orNull) {
+      Slots.JSON, Slots.XML -> "cc.asylum:iridium-serialization"
+      Slots.WEB_SERVER -> "cc.asylum:iridium-web"
+      else -> "cc.asylum:iridium-core"
+    }
   }
 
   private fun specName(): String {

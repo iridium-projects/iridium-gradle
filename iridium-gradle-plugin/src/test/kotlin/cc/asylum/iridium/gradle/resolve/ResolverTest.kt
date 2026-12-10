@@ -12,15 +12,19 @@ import org.junit.jupiter.api.assertThrows
 class ResolverTest {
 
   @Test
-  fun componentsFillSlotsBeforeExtensions() {
+  fun defaultsFillTheirSlots() {
     val selection = Resolver.resolve(
       discovered = listOf(openapi()),
       declared = emptyList(),
-      defaults = listOf(undertow(), json()),
+      defaults = defaults(),
     )
 
     assertEquals(
-      listOf("cc.asylum:iridium-web-undertow:0.0.1", "io.avaje:avaje-jsonb-generator"),
+      listOf(
+        "cc.asylum:iridium-web-undertow:0.0.1",
+        "cc.asylum:iridium-json-avaje:0.0.1",
+        "cc.asylum:iridium-xml-jackson:0.0.1",
+      ),
       selection.components.map { it.coordinates.notation() },
     )
     assertTrue(selection.extensions.isEmpty())
@@ -32,11 +36,34 @@ class ResolverTest {
     val selection = Resolver.resolve(
       discovered = listOf(jetty),
       declared = listOf(ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null)),
-      defaults = listOf(undertow(), json()),
+      defaults = defaults(),
     )
 
     assertEquals(
-      listOf("cc.asylum:iridium-web-jetty:0.0.1", "io.avaje:avaje-jsonb-generator"),
+      listOf(
+        "cc.asylum:iridium-web-jetty:0.0.1",
+        "cc.asylum:iridium-json-avaje:0.0.1",
+        "cc.asylum:iridium-xml-jackson:0.0.1",
+      ),
+      selection.components.map { it.coordinates.notation() },
+    )
+  }
+
+  @Test
+  fun declaredJsonComponentReplacesTheDefault() {
+    val jackson = json("iridium-json-jackson")
+    val selection = Resolver.resolve(
+      discovered = listOf(jackson),
+      declared = listOf(ModuleRef("cc.asylum", "iridium-json-jackson", "0.0.1", null)),
+      defaults = defaults(),
+    )
+
+    assertEquals(
+      listOf(
+        "cc.asylum:iridium-json-jackson:0.0.1",
+        "cc.asylum:iridium-web-undertow:0.0.1",
+        "cc.asylum:iridium-xml-jackson:0.0.1",
+      ),
       selection.components.map { it.coordinates.notation() },
     )
   }
@@ -72,18 +99,33 @@ class ResolverTest {
     assertTrue(failure.message!!.contains("web-server"))
   }
 
+  private fun defaults(): List<Descriptor> {
+    return listOf(undertow(), json(), xml())
+  }
+
   private fun undertow(group: String = "cc.asylum", name: String = "iridium-web-undertow"): Descriptor {
     return Descriptor(Kind.COMPONENT, Coordinates(group, name, "0.0.1"), "web-server", emptyList(), false, true)
   }
 
-  private fun json(): Descriptor {
+  private fun json(name: String = "iridium-json-avaje"): Descriptor {
     return Descriptor(
       Kind.COMPONENT,
-      Coordinates("io.avaje", "avaje-jsonb-generator", ""),
+      Coordinates("cc.asylum", name, "0.0.1"),
       "json",
       listOf("io.avaje:avaje-jsonb-generator"),
-      false,
-      false,
+      true,
+      true,
+    )
+  }
+
+  private fun xml(name: String = "iridium-xml-jackson"): Descriptor {
+    return Descriptor(
+      Kind.COMPONENT,
+      Coordinates("cc.asylum", name, "0.0.1"),
+      "xml",
+      emptyList(),
+      true,
+      true,
     )
   }
 

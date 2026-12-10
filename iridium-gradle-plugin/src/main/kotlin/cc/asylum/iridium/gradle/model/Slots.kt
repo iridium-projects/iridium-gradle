@@ -4,4 +4,5 @@ object Slots {
 
   const val WEB_SERVER: String = "web-server"
   const val JSON: String = "json"
+  const val XML: String = "xml"
 }

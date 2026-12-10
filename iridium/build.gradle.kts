@@ -14,12 +14,6 @@ java {
 }
 
 repositories {
-    maven {
-        url = uri("https://nexus.int.yyuh.de/repository/maven-public")
-    }
-    maven {
-        url = uri("https://nexus.int.yyuh.de/repository/maven-snapshots")
-    }
     mavenCentral()
     maven {
         url = uri("https://maven.iridium4j.io/releases")
@@ -31,6 +25,7 @@ repositories {
 
 dependencies {
     api(libs.iridium.web)
+    api(libs.iridium.serialization)
     api(libs.iridium.log)
     api(libs.iridium.codegen)
     api(libs.iridium.config)

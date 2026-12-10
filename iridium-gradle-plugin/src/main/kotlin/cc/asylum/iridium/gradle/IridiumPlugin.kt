@@ -9,12 +9,17 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.plugins.JavaApplication
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.application.CreateStartScripts
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 class IridiumPlugin : Plugin<Project> {
+
+  private companion object {
+    const val MAIN_CLASS = "cc.asylum.iridium.Main"
+  }
 
   override fun apply(project: Project) {
     project.pluginManager.apply("java")
@@ -25,12 +30,6 @@ class IridiumPlugin : Plugin<Project> {
       languageVersion.set(JavaLanguageVersion.of(25))
     }
 
-    project.repositories.maven {
-      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-public")
-    }
-    project.repositories.maven {
-      url = java.net.URI.create("https://nexus.int.yyuh.de/repository/maven-snapshots")
-    }
     project.repositories.mavenCentral()
     project.repositories.maven {
       url = java.net.URI.create("https://maven.iridium4j.io/releases")
@@ -43,6 +42,7 @@ class IridiumPlugin : Plugin<Project> {
     addPlatform(project)
     project.afterEvaluate {
       wire(project)
+      defaultMainClass(project)
     }
 
     project.tasks.named("jar").configure {
@@ -59,6 +59,13 @@ class IridiumPlugin : Plugin<Project> {
     project.tasks.named("startScripts", CreateStartScripts::class.java).configure {
       dependsOn(shadowJar)
       classpath = project.files(shadowJar)
+    }
+  }
+
+  private fun defaultMainClass(project: Project) {
+    val application = project.extensions.getByType(JavaApplication::class.java)
+    if (!application.mainClass.isPresent) {
+      application.mainClass.set(MAIN_CLASS)
     }
   }
 
@@ -82,5 +89,6 @@ class IridiumPlugin : Plugin<Project> {
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
+    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
   }
 }

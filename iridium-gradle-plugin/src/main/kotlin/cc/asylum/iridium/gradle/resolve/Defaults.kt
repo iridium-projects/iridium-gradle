@@ -20,11 +20,20 @@ internal object Defaults {
 
       Descriptor(
         kind = Kind.COMPONENT,
-        coordinates = Coordinates("io.avaje", "avaje-jsonb-generator", ""),
+        coordinates = Coordinates("cc.asylum", "iridium-json-avaje", version),
         provides = Slots.JSON,
         processors = listOf("io.avaje:avaje-jsonb-generator"),
-        mirrorProcessor = false,
-        runtime = false,
+        mirrorProcessor = true,
+        runtime = true,
+      ),
+
+      Descriptor(
+        kind = Kind.COMPONENT,
+        coordinates = Coordinates("cc.asylum", "iridium-xml-jackson", version),
+        provides = Slots.XML,
+        processors = emptyList(),
+        mirrorProcessor = true,
+        runtime = true,
       ),
     )
   }

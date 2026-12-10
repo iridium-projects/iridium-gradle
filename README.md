@@ -6,11 +6,9 @@ Gradle plugin and the `iridium` aggregator for the framework.
 plugins {
     id("cc.asylum.iridium") version "0.0.1"
 }
-
-application {
-    mainClass = "example.Application"
-}
 ```
+
+The plugin applies `application` and defaults `mainClass` to `cc.asylum.iridium.Main`, so no bootstrap class is needed. Override `mainClass` only if you want a different entry point. Host and port come from `iridium.server.host` and `iridium.server.port` in `application.yml` (defaults `0.0.0.0` and `8080`).
 
 Compile-time wiring. Components fill framework slots first, then extensions are applied. Nothing is selected at runtime.
 
@@ -30,7 +28,7 @@ iridiumComponent {
 
 The plugin writes `META-INF/iridium/component.properties` into the JAR. The app plugin reads that at compile time.
 
-Default slots when nothing else is declared: Undertow (`web-server`) and Avaje Jsonb (`json`). Another implementation of the same slot replaces the default. Two declared providers of one slot fail the build.
+Default slots when nothing else is declared: Undertow (`web-server`), Avaje JSON (`json`), and Jackson XML (`xml`). Another implementation of the same slot replaces the default. Two declared providers of one slot fail the build.
 
 ```kotlin
 dependencies {

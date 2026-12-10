@@ -10,10 +10,13 @@ dependencies {
     constraints {
         api(libs.iridium.core)
         api(libs.iridium.web)
+        api(libs.iridium.serialization)
         api(libs.iridium.log)
         api(libs.iridium.codegen)
         api(libs.iridium.config)
         api(libs.iridium.web.undertow)
+        api(libs.iridium.json.avaje)
+        api(libs.iridium.xml.jackson)
         api(libs.iridium.data.jimmer)
         api(libs.avaje.jsonb)
         api(libs.avaje.jsonb.generator)

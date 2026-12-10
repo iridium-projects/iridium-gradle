@@ -9,10 +9,13 @@ shadow = "9.4.0"
 [libraries]
 iridium-core = { module = "cc.asylum:iridium-core", version.ref = "iridium" }
 iridium-web = { module = "cc.asylum:iridium-web", version.ref = "iridium" }
+iridium-serialization = { module = "cc.asylum:iridium-serialization", version.ref = "iridium" }
 iridium-log = { module = "cc.asylum:iridium-log", version.ref = "iridium" }
 iridium-codegen = { module = "cc.asylum:iridium-codegen", version.ref = "iridium" }
 iridium-config = { module = "cc.asylum:iridium-config", version.ref = "iridium" }
 iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref = "iridium-web-undertow" }
+iridium-json-avaje = { module = "cc.asylum:iridium-json-avaje", version.ref = "iridium" }
+iridium-xml-jackson = { module = "cc.asylum:iridium-xml-jackson", version.ref = "iridium" }
 iridium-data-jimmer = { module = "cc.asylum:iridium-data-jimmer", version.ref = "iridium" }
 avaje-jsonb = { module = "io.avaje:avaje-jsonb", version.ref = "avaje-jsonb" }
 avaje-jsonb-generator = { module = "io.avaje:avaje-jsonb-generator", version.ref = "avaje-jsonb" }
