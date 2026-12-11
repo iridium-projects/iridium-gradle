@@ -90,5 +90,6 @@ class IridiumPlugin : Plugin<Project> {
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
     project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
+    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-ws:$version")
   }
 }

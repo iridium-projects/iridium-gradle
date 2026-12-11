@@ -6,11 +6,20 @@ import cc.asylum.iridium.web.Iridium;
 
 import java.util.ServiceLoader;
 
+/**
+ * Command-line entry point that boots the Iridium server.
+ */
 public final class Main {
 
   private Main() {
   }
 
+  /**
+   * Prepares configuration and starts the server on the configured host and
+   * port.
+   *
+   * @param args the command-line arguments
+   */
   static void main(final String[] args) {
     ServiceLoader.load(ConfigInitializer.class)
       .findFirst()
