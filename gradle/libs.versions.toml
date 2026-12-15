@@ -1,28 +1,95 @@
 [versions]
-iridium-test = "0.0.4"
 iridium = "0.0.1"
+iridium-gradle = "0.0.1"
 iridium-web-undertow = "0.0.1"
+iridium-json-avaje = "0.0.1"
+iridium-xml-jackson = "0.0.1"
+iridium-xml-stax = "0.0.1"
+iridium-openapi = "0.0.1"
+iridium-actuator = "0.0.1"
+iridium-data-jimmer = "0.0.1"
+forgery = "0.0.1"
+
+lombok = "1.18.48"
+slf4j = "2.0.16"
+snakeyaml = "2.3"
+undertow = "2.4.3.Final"
 avaje-jsonb = "3.16"
+jackson-xml = "3.3.0"
+jackson2 = "2.18.2"
+swagger = "2.2.54"
 jimmer = "0.12.3"
+hikaricp = "5.1.0"
+archunit = "1.5.1"
+jctools = "4.0.7"
+jmh = "1.37"
+junit = "6.1.3"
+mockito = "5.24.0"
+jacoco = "0.8.15"
 shadow = "9.4.0"
+foojay = "1.0.0"
 
 [libraries]
+# Iridium framework core
+iridium = { module = "cc.asylum:iridium", version.ref = "iridium" }
+iridium-bom = { module = "cc.asylum:iridium-bom", version.ref = "iridium" }
+iridium-platform = { module = "cc.asylum:iridium-platform", version.ref = "iridium-gradle" }
+iridium-catalog = { module = "cc.asylum:iridium-catalog", version.ref = "iridium-gradle" }
 iridium-core = { module = "cc.asylum:iridium-core", version.ref = "iridium" }
 iridium-web = { module = "cc.asylum:iridium-web", version.ref = "iridium" }
-iridium-serialization = { module = "cc.asylum:iridium-serialization", version.ref = "iridium" }
 iridium-log = { module = "cc.asylum:iridium-log", version.ref = "iridium" }
 iridium-codegen = { module = "cc.asylum:iridium-codegen", version.ref = "iridium" }
-iridium-ws = { module = "cc.asylum:iridium-ws", version.ref = "iridium" }
 iridium-config = { module = "cc.asylum:iridium-config", version.ref = "iridium" }
+iridium-validation = { module = "cc.asylum:iridium-validation", version.ref = "iridium" }
+iridium-serialization = { module = "cc.asylum:iridium-serialization", version.ref = "iridium" }
+iridium-ws = { module = "cc.asylum:iridium-ws", version.ref = "iridium" }
+iridium-event = { module = "cc.asylum:iridium-event", version.ref = "iridium" }
+iridium-messaging = { module = "cc.asylum:iridium-messaging", version.ref = "iridium" }
+iridium-hot-reloading = { module = "cc.asylum:iridium-hot-reloading", version.ref = "iridium" }
+
+# Iridium components & extensions
 iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref = "iridium-web-undertow" }
-iridium-json-avaje = { module = "cc.asylum:iridium-json-avaje", version.ref = "iridium" }
-iridium-xml-jackson = { module = "cc.asylum:iridium-xml-jackson", version.ref = "iridium" }
-iridium-data-jimmer = { module = "cc.asylum:iridium-data-jimmer", version.ref = "iridium" }
+iridium-json-avaje = { module = "cc.asylum:iridium-json-avaje", version.ref = "iridium-json-avaje" }
+iridium-xml-jackson = { module = "cc.asylum:iridium-xml-jackson", version.ref = "iridium-xml-jackson" }
+iridium-xml-stax = { module = "cc.asylum:iridium-xml-stax", version.ref = "iridium-xml-stax" }
+iridium-openapi = { module = "cc.asylum:iridium-openapi", version.ref = "iridium-openapi" }
+iridium-actuator = { module = "cc.asylum:iridium-actuator", version.ref = "iridium-actuator" }
+iridium-data-jimmer = { module = "cc.asylum:iridium-data-jimmer", version.ref = "iridium-data-jimmer" }
+
+# Managed third-party libraries
+forgery-jodist = { module = "cc.asylum:forgery-jodist", version.ref = "forgery" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+slf4j-jul = { module = "org.slf4j:jul-to-slf4j", version.ref = "slf4j" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+undertow-core = { module = "io.undertow:undertow-core", version.ref = "undertow" }
 avaje-jsonb = { module = "io.avaje:avaje-jsonb", version.ref = "avaje-jsonb" }
 avaje-jsonb-generator = { module = "io.avaje:avaje-jsonb-generator", version.ref = "avaje-jsonb" }
+jackson-dataformat-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml", version.ref = "jackson-xml" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
+swagger-core = { module = "io.swagger.core.v3:swagger-core", version.ref = "swagger" }
+jimmer-sql = { module = "org.babyfish.jimmer:jimmer-sql", version.ref = "jimmer" }
 jimmer-apt = { module = "org.babyfish.jimmer:jimmer-apt", version.ref = "jimmer" }
+hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+jctools = { module = "org.jctools:jctools-core", version.ref = "jctools" }
+jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
+jmh-generator = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.ref = "jmh" }
+
+# Testing & build plugins
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 shadow = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
+foojay-resolver = { module = "org.gradle.toolchains:foojay-resolver", version.ref = "foojay" }
 
 [plugins]
-iridium-test = { id = "iridium.test" }
+iridium = { id = "cc.asylum.iridium", version.ref = "iridium-gradle" }
+iridium-component = { id = "iridium.component", version.ref = "iridium-gradle" }
+iridium-extension = { id = "iridium.extension", version.ref = "iridium-gradle" }
+iridium-settings = { id = "iridium.settings", version.ref = "iridium-gradle" }
+iridium-java = { id = "iridium.java", version.ref = "iridium-gradle" }
+iridium-test = { id = "iridium.test", version.ref = "iridium-gradle" }
+iridium-publish = { id = "iridium.publish", version.ref = "iridium-gradle" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+foojay = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay" }
