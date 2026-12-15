@@ -5,113 +5,94 @@ import cc.asylum.iridium.gradle.model.Kind
 import cc.asylum.iridium.gradle.model.Slots
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.credentials.PasswordCredentials
 import org.gradle.api.plugins.JavaPluginExtension
-import org.gradle.api.publish.PublishingExtension
-import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
 
-  override fun apply(project: Project) {
-    project.pluginManager.apply("java-library")
-    project.pluginManager.apply("maven-publish")
-    project.group = "cc.asylum"
-    project.version = project.providers.gradleProperty("releaseVersion").getOrElse("0.0.1")
-    project.extensions.getByType(JavaPluginExtension::class.java).apply {
-      toolchain.languageVersion.set(JavaLanguageVersion.of(25))
-      withSourcesJar()
-    }
-    project.repositories.mavenCentral()
-    project.repositories.maven {
-      url = java.net.URI.create("https://maven.iridium4j.io/releases")
-    }
-    project.tasks.withType(JavaCompile::class.java).configureEach {
-      options.encoding = "UTF-8"
-      options.compilerArgs.add("-parameters")
-    }
-    lombok(project)
-    val spec = project.extensions.create(specName(), AuthorSpec::class.java, project)
-    spec.mirrorProcessor.convention(kind == Kind.EXTENSION)
-    project.afterEvaluate {
-      addFramework(project, spec)
-    }
-    val descriptorKind = kind
-    val generate = project.tasks.register("generateIridiumDescriptor", DescriptorTask::class.java) {
-      this.kind.set(descriptorKind)
-      moduleGroup.set(project.provider { project.group.toString() })
-      moduleName.set(project.provider { project.name })
-      moduleVersion.set(project.provider { project.version.toString() })
-      provides.set(spec.provides)
-      processors.set(spec.processors)
-      mirrorProcessor.set(spec.mirrorProcessor)
-      runtime.set(spec.runtime)
-      outputDirectory.set(project.layout.buildDirectory.dir("generated/iridium-descriptor"))
-    }
-    project.extensions.getByType(JavaPluginExtension::class.java)
-      .sourceSets
-      .getByName("main")
-      .resources
-      .srcDir(generate.flatMap { it.outputDirectory })
-    project.extensions.configure(PublishingExtension::class.java) {
-      publications.create("maven", MavenPublication::class.java) {
-        from(project.components.getByName("java"))
-      }
-      repositories.maven {
-        name = "nexus"
-        url = java.net.URI.create(
-          if (project.version.toString().endsWith("-SNAPSHOT")) {
-            "https://nexus.int.yyuh.de/repository/maven-snapshots"
-          } else {
-            "https://nexus.int.yyuh.de/repository/maven-releases"
-          },
-        )
-        credentials(PasswordCredentials::class.java)
-      }
-    }
-  }
+    override fun apply(project: Project) {
+        project.pluginManager.apply("java-library")
 
-  private fun lombok(project: Project) {
-    project.dependencies.add("compileOnly", LOMBOK)
-    project.dependencies.add("annotationProcessor", LOMBOK)
-    project.dependencies.add("testCompileOnly", LOMBOK)
-    project.dependencies.add("testAnnotationProcessor", LOMBOK)
-  }
+        project.extensions.getByType(JavaPluginExtension::class.java).apply {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+        }
 
-  private fun addFramework(project: Project, spec: AuthorSpec) {
-    val version = IridiumVersions.of(project)
-    val bom = project.dependencies.platform("cc.asylum:iridium-bom:$version")
-    val framework = frameworkModule(spec)
-    project.dependencies.add("api", bom)
-    project.dependencies.add("annotationProcessor", bom)
-    project.dependencies.add("api", "cc.asylum:iridium-core")
-    project.dependencies.add("api", framework)
-    project.dependencies.add("api", "cc.asylum:iridium-config")
-    project.dependencies.add("api", "cc.asylum:iridium-log")
-    project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core")
-    project.dependencies.add("annotationProcessor", framework)
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config")
-  }
+        project.tasks.withType(JavaCompile::class.java).configureEach {
+            options.encoding = "UTF-8"
+            if ("-parameters" !in options.compilerArgs) {
+                options.compilerArgs.add("-parameters")
+            }
+        }
 
-  private fun frameworkModule(spec: AuthorSpec): String {
-    return when (spec.provides.orNull) {
-      Slots.JSON, Slots.XML -> "cc.asylum:iridium-serialization"
-      Slots.WEB_SERVER -> "cc.asylum:iridium-web"
-      Slots.WEBSOCKET -> "cc.asylum:iridium-ws"
-      else -> "cc.asylum:iridium-core"
+        val spec = project.extensions.create(specName(), AuthorSpec::class.java, project)
+        spec.mirrorProcessor.convention(kind == Kind.EXTENSION)
+
+        project.afterEvaluate {
+            addFramework(project, spec)
+        }
+
+        val descriptorKind = kind
+        val generate = project.tasks.register("generateIridiumDescriptor", DescriptorTask::class.java) {
+            this.kind.set(descriptorKind)
+            moduleGroup.set(project.provider { project.group.toString() })
+            moduleName.set(project.provider { project.name })
+            moduleVersion.set(project.provider { project.version.toString() })
+            provides.set(spec.provides)
+            processors.set(spec.processors)
+            mirrorProcessor.set(spec.mirrorProcessor)
+            runtime.set(spec.runtime)
+            outputDirectory.set(project.layout.buildDirectory.dir("generated/iridium-descriptor"))
+        }
+
+        project.extensions.getByType(JavaPluginExtension::class.java)
+            .sourceSets
+            .getByName("main")
+            .resources
+            .srcDir(generate.flatMap { it.outputDirectory })
     }
-  }
 
-  private fun specName(): String {
-    return if (kind == Kind.COMPONENT) "iridiumComponent" else "iridiumExtension"
-  }
+    private fun addFramework(project: Project, spec: AuthorSpec) {
+        val platformVersion = IridiumVersions.platformOf(project)
+        val platform = project.dependencies.platform("cc.asylum:iridium-platform:$platformVersion")
 
-  private companion object {
-    const val LOMBOK: String = "org.projectlombok:lombok:1.18.48"
-  }
+        project.dependencies.add("api", platform)
+        project.dependencies.add("annotationProcessor", platform)
+        project.dependencies.add("testImplementation", platform)
+
+        val frameworkModules = frameworkModules(spec)
+        project.dependencies.add("api", "cc.asylum:iridium-core")
+        project.dependencies.add("api", "cc.asylum:iridium-config")
+        project.dependencies.add("api", "cc.asylum:iridium-log")
+        for (module in frameworkModules) {
+            project.dependencies.add("api", module)
+        }
+
+        project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config")
+        for (module in frameworkModules) {
+            project.dependencies.add("annotationProcessor", module)
+        }
+    }
+
+    private fun frameworkModules(spec: AuthorSpec): List<String> {
+        return when (spec.provides.orNull) {
+            Slots.JSON, Slots.XML -> listOf("cc.asylum:iridium-serialization")
+            Slots.WEB_SERVER -> listOf("cc.asylum:iridium-web")
+            Slots.WEBSOCKET -> listOf("cc.asylum:iridium-ws")
+            else -> if (kind == Kind.EXTENSION) {
+                listOf("cc.asylum:iridium-web", "cc.asylum:iridium-serialization")
+            } else {
+                emptyList()
+            }
+        }
+    }
+
+    private fun specName(): String {
+        return if (kind == Kind.COMPONENT) "iridiumComponent" else "iridiumExtension"
+    }
 }
 
 class ComponentPlugin : AuthorPlugin(Kind.COMPONENT)

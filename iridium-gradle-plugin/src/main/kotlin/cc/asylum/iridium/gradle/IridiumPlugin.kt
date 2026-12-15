@@ -1,10 +1,18 @@
 package cc.asylum.iridium.gradle
 
+import cc.asylum.iridium.gradle.dependency.Contributions
 import cc.asylum.iridium.gradle.dependency.Declared
+import cc.asylum.iridium.gradle.dsl.IridiumExtension
+import cc.asylum.iridium.gradle.model.Coordinates
+import cc.asylum.iridium.gradle.model.Descriptor
+import cc.asylum.iridium.gradle.model.Kind
 import cc.asylum.iridium.gradle.resolve.Defaults
 import cc.asylum.iridium.gradle.resolve.Discovery
 import cc.asylum.iridium.gradle.resolve.Resolver
+import cc.asylum.iridium.gradle.resolve.Selection
 import cc.asylum.iridium.gradle.resolve.Wiring
+import cc.asylum.iridium.gradle.task.IridiumDevTask
+import cc.asylum.iridium.gradle.task.IridiumInfoTask
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -14,82 +22,222 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.application.CreateStartScripts
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
+import org.gradle.jvm.toolchain.JavaToolchainService
+import java.net.URI
 
 class IridiumPlugin : Plugin<Project> {
 
-  private companion object {
-    const val MAIN_CLASS = "cc.asylum.iridium.Main"
-  }
-
-  override fun apply(project: Project) {
-    project.pluginManager.apply("java")
-    project.pluginManager.apply("application")
-    project.pluginManager.apply("com.gradleup.shadow")
-
-    project.extensions.getByType(JavaPluginExtension::class.java).toolchain {
-      languageVersion.set(JavaLanguageVersion.of(25))
+    private companion object {
+        const val MAIN_CLASS = "cc.asylum.iridium.Main"
+        const val DEV_AGENT_CONFIG = "iridiumDevAgent"
     }
 
-    project.repositories.mavenCentral()
-    project.repositories.maven {
-      url = java.net.URI.create("https://maven.iridium4j.io/releases")
+    override fun apply(project: Project) {
+        project.pluginManager.apply("java")
+        project.pluginManager.apply("application")
+        project.pluginManager.apply("com.gradleup.shadow")
+
+        val javaExt = project.extensions.getByType(JavaPluginExtension::class.java)
+        javaExt.toolchain {
+            languageVersion.set(JavaLanguageVersion.of(25))
+        }
+
+        val iridium = project.extensions.create("iridium", IridiumExtension::class.java)
+        iridium.version.convention(IridiumVersions.of(project))
+        iridium.platformVersion.convention(IridiumVersions.platformOf(project))
+        iridium.mainClass.convention(MAIN_CLASS)
+
+        val mainSourceSet = javaExt.sourceSets.getByName("main")
+        iridium.dev.watchDirs.from(
+            project.layout.buildDirectory.dir("classes/java/main"),
+            project.layout.buildDirectory.dir("resources/main"),
+        )
+
+        if (project.repositories.isEmpty()) {
+            project.repositories.mavenCentral()
+            project.repositories.maven {
+                url = URI.create("https://maven.iridium4j.io/releases")
+            }
+        }
+
+        project.tasks.withType(JavaCompile::class.java).configureEach {
+            options.encoding = "UTF-8"
+            if ("-parameters" !in options.compilerArgs) {
+                options.compilerArgs.add("-parameters")
+            }
+        }
+
+        val devAgentConfig = project.configurations.create(DEV_AGENT_CONFIG) {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+            isTransitive = false
+        }
+
+        val devTask = project.tasks.register("iridiumDev", IridiumDevTask::class.java) {
+            group = "iridium"
+            description = "Runs the Iridium application in development mode with hot reloading."
+            dependsOn(project.tasks.named("classes"))
+
+            val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
+            javaLauncher.set(toolchains.launcherFor(javaExt.toolchain))
+            mainClass.set(iridium.mainClass)
+            classpath.from(mainSourceSet.runtimeClasspath)
+            agentClasspath.from(devAgentConfig)
+            watchDirs.from(iridium.dev.watchDirs)
+            hotReload.set(iridium.dev.hotReload)
+            restartOnSchemaChange.set(iridium.dev.restartOnSchemaChange)
+            host.set(iridium.dev.host)
+            port.set(iridium.dev.port)
+            debug.set(iridium.dev.debug)
+            debugPort.set(iridium.dev.debugPort)
+            jvmArgs.set(iridium.dev.jvmArgs)
+            appArgs.set(iridium.dev.args)
+            workingDir.set(project.projectDir)
+        }
+
+        val infoTask = project.tasks.register("iridiumInfo", IridiumInfoTask::class.java) {
+            group = "iridium"
+            description = "Prints resolved Iridium version, components, extensions, and annotation processors."
+            iridiumVersion.set(iridium.version)
+            mainClass.set(iridium.mainClass)
+            disabledSlots.set(iridium.components.disabledSlots)
+            hotReloadEnabled.set(iridium.dev.hotReload)
+        }
+
+        project.afterEvaluate {
+            addDslDeclaredDependencies(project, iridium)
+            addFrameworkCore(project, iridium)
+
+            if (iridium.dev.hotReload.get()) {
+                val version = iridium.version.get()
+                project.dependencies.add(DEV_AGENT_CONFIG, "cc.asylum:iridium-hot-reloading:$version")
+            }
+
+            val selection = wire(project, iridium)
+            configureApplicationAndPackaging(project, iridium)
+
+            infoTask.configure {
+                iridiumComponents.set(
+                    selection.components.map { "${it.slot() ?: "-"} -> ${it.coordinates.notation()}" },
+                )
+                iridiumExtensions.set(
+                    selection.extensions.map { it.coordinates.notation() },
+                )
+                processors.set(
+                    project.configurations.findByName("annotationProcessor")
+                        ?.dependencies
+                        ?.map { dep ->
+                            if (dep.version.isNullOrBlank()) "${dep.group}:${dep.name}"
+                            else "${dep.group}:${dep.name}:${dep.version}"
+                        }
+                        .orEmpty(),
+                )
+            }
+        }
     }
 
-    project.tasks.withType(JavaCompile::class.java).configureEach {
-      options.compilerArgs.add("-parameters")
+    private fun addDslDeclaredDependencies(project: Project, iridium: IridiumExtension) {
+        for (notation in iridium.components.declared.get()) {
+            Contributions.add(project, "implementation", notation)
+        }
+        for (notation in iridium.extensionSpec.enabled.get()) {
+            Contributions.add(project, "implementation", notation)
+        }
     }
 
-    addPlatform(project)
-    project.afterEvaluate {
-      wire(project)
-      defaultMainClass(project)
+    private fun addFrameworkCore(project: Project, iridium: IridiumExtension) {
+        val version = iridium.version.get()
+        val platformVersion = iridium.platformVersion.get()
+        val platform = project.dependencies.platform("cc.asylum:iridium-platform:$platformVersion")
+
+        project.dependencies.add("implementation", platform)
+        project.dependencies.add("annotationProcessor", platform)
+        project.dependencies.add("testImplementation", platform)
+
+        // Core framework aggregator (ships all modules in iridium-framework/iridium-bom + Main)
+        project.dependencies.add("implementation", "cc.asylum:iridium:$version")
+
+        // Compile-time codegen & framework annotation processors
+        project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-validation:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
     }
 
-    project.tasks.named("jar").configure {
-      enabled = false
+    private fun wire(project: Project, iridium: IridiumExtension): Selection {
+        val version = iridium.version.get()
+        val platformVersion = iridium.platformVersion.get()
+
+        val defaultComponents = if (iridium.components.useDefaults.get()) {
+            Defaults.components(version)
+        } else {
+            emptyList()
+        }
+
+        val customDefaultExtNotations = iridium.extensionSpec.defaults.get()
+        val defaultExtensions = if (!iridium.extensionSpec.useDefaults.get()) {
+            emptyList()
+        } else if (customDefaultExtNotations.isNotEmpty()) {
+            customDefaultExtNotations.map { parseExtensionDescriptor(it, version) }
+        } else {
+            Defaults.extensions(version)
+        }
+
+        val selection = Resolver.resolve(
+            discovered = Discovery.load(project, platformVersion),
+            declared = Declared.modules(project),
+            defaultComponents = defaultComponents,
+            defaultExtensions = defaultExtensions,
+            disabledSlots = iridium.components.disabledSlots.get(),
+            disabledExtensions = iridium.extensionSpec.disabled.get(),
+        )
+        Wiring.apply(project, selection)
+        return selection
     }
 
-    project.tasks.named("shadowJar", ShadowJar::class.java).configure {
-      archiveClassifier.set("")
-      duplicatesStrategy = DuplicatesStrategy.INCLUDE
-      mergeServiceFiles()
+    private fun parseExtensionDescriptor(notation: String, defaultVersion: String): Descriptor {
+        val parts = notation.split(':')
+        require(parts.size >= 2) { "Invalid extension notation '$notation' (expected group:name[:version])" }
+        val version = parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: defaultVersion
+        return Descriptor(
+            kind = Kind.EXTENSION,
+            coordinates = Coordinates(parts[0], parts[1], version),
+            provides = null,
+            processors = emptyList(),
+            mirrorProcessor = true,
+            runtime = true,
+        )
     }
 
-    val shadowJar = project.tasks.named("shadowJar", ShadowJar::class.java)
-    project.tasks.named("startScripts", CreateStartScripts::class.java).configure {
-      dependsOn(shadowJar)
-      classpath = project.files(shadowJar)
+    private fun configureApplicationAndPackaging(project: Project, iridium: IridiumExtension) {
+        val application = project.extensions.getByType(JavaApplication::class.java)
+        if (!application.mainClass.isPresent) {
+            application.mainClass.set(iridium.mainClass)
+        } else {
+            iridium.mainClass.set(application.mainClass)
+        }
+
+        val fatJar = iridium.packaging.fatJar.get()
+        project.tasks.named("jar").configure {
+            enabled = !fatJar
+        }
+
+        val shadowJar = project.tasks.named("shadowJar", ShadowJar::class.java)
+        shadowJar.configure {
+            enabled = fatJar
+            archiveClassifier.set("")
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            mergeServiceFiles()
+        }
+
+        if (fatJar) {
+            project.tasks.named("startScripts", CreateStartScripts::class.java).configure {
+                dependsOn(shadowJar)
+                classpath = project.files(shadowJar)
+            }
+        }
     }
-  }
-
-  private fun defaultMainClass(project: Project) {
-    val application = project.extensions.getByType(JavaApplication::class.java)
-    if (!application.mainClass.isPresent) {
-      application.mainClass.set(MAIN_CLASS)
-    }
-  }
-
-  private fun wire(project: Project) {
-    val version = IridiumVersions.of(project)
-    val selection = Resolver.resolve(
-      discovered = Discovery.load(project),
-      declared = Declared.modules(project),
-      defaults = Defaults.components(version),
-    )
-    Wiring.apply(project, selection)
-  }
-
-  private fun addPlatform(project: Project) {
-    val version = IridiumVersions.of(project)
-    val bom = project.dependencies.platform("cc.asylum:iridium-bom:$version")
-    project.dependencies.add("implementation", bom)
-    project.dependencies.add("annotationProcessor", bom)
-    project.dependencies.add("implementation", "cc.asylum:iridium:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
-    project.dependencies.add("annotationProcessor", "cc.asylum:iridium-ws:$version")
-  }
 }

@@ -6,50 +6,92 @@ import cc.asylum.iridium.gradle.model.Kind
 
 internal object Resolver {
 
-  fun resolve(
-    discovered: List<Descriptor>,
-    declared: List<ModuleRef>,
-    defaults: List<Descriptor>,
-  ): Selection {
-    val requested = discovered.filter { descriptor -> declared.any { it.matches(descriptor.coordinates) } }
-    return Selection(
-      components = pick(Kind.COMPONENT, requested, defaults),
-      extensions = pick(Kind.EXTENSION, requested, emptyList()),
-    )
-  }
-
-  private fun pick(
-    kind: Kind,
-    requested: List<Descriptor>,
-    defaults: List<Descriptor>,
-  ): List<Descriptor> {
-    val chosen = ArrayList<Descriptor>()
-    val claimed = HashSet<String>()
-    for (descriptor in requested.filter { it.kind == kind }) {
-      claim(descriptor, chosen, claimed)
+    fun resolve(
+        discovered: List<Descriptor>,
+        declared: List<ModuleRef>,
+        defaultComponents: List<Descriptor>,
+        defaultExtensions: List<Descriptor> = emptyList(),
+        disabledSlots: Set<String> = emptySet(),
+        disabledExtensions: Set<String> = emptySet(),
+    ): Selection {
+        val requested = discovered.filter { descriptor ->
+            declared.any { it.matches(descriptor.coordinates) }
+        }
+        return Selection(
+            components = pickComponents(requested, defaultComponents, disabledSlots),
+            extensions = pickExtensions(requested, defaultExtensions, disabledExtensions),
+        )
     }
 
-    for (descriptor in defaults.filter { it.kind == kind }) {
-      val slot = descriptor.slot()
-      if (slot != null && slot in claimed) {
-        continue
-      }
-      claim(descriptor, chosen, claimed)
+    private fun pickComponents(
+        requested: List<Descriptor>,
+        defaults: List<Descriptor>,
+        disabledSlots: Set<String>,
+    ): List<Descriptor> {
+        val chosen = ArrayList<Descriptor>()
+        val claimed = HashSet<String>()
+        for (descriptor in requested.filter { it.kind == Kind.COMPONENT }) {
+            claim(descriptor, chosen, claimed)
+        }
+
+        for (descriptor in defaults.filter { it.kind == Kind.COMPONENT }) {
+            val slot = descriptor.slot()
+            if (slot != null && (slot in claimed || slot in disabledSlots)) {
+                continue
+            }
+            claim(descriptor, chosen, claimed)
+        }
+
+        return chosen.distinctBy { it.coordinates.notation() }
     }
 
-    return chosen.distinctBy { it.coordinates.notation() }
-  }
+    private fun pickExtensions(
+        requested: List<Descriptor>,
+        defaults: List<Descriptor>,
+        disabledExtensions: Set<String>,
+    ): List<Descriptor> {
+        val chosen = ArrayList<Descriptor>()
+        val claimed = HashSet<String>()
+        val declaredCoords = HashSet<Pair<String, String>>()
 
-  private fun claim(descriptor: Descriptor, chosen: MutableList<Descriptor>, claimed: MutableSet<String>) {
-    val slot = descriptor.slot()
-    if (slot != null && !claimed.add(slot)) {
-      val owner = chosen.first { it.slot() == slot }
-      error(
-        "iridium ${descriptor.kind.name.lowercase()}s " +
-          "${owner.coordinates.notation()} and ${descriptor.coordinates.notation()} " +
-          "both provide '$slot'",
-      )
+        for (descriptor in requested.filter { it.kind == Kind.EXTENSION }) {
+            claim(descriptor, chosen, claimed)
+            declaredCoords += descriptor.coordinates.group to descriptor.coordinates.name
+        }
+
+        for (descriptor in defaults.filter { it.kind == Kind.EXTENSION }) {
+            val key = descriptor.coordinates.group to descriptor.coordinates.name
+            val full = "${descriptor.coordinates.group}:${descriptor.coordinates.name}"
+            if (key in declaredCoords ||
+                descriptor.coordinates.name in disabledExtensions ||
+                full in disabledExtensions
+            ) {
+                continue
+            }
+            val slot = descriptor.slot()
+            if (slot != null && slot in claimed) {
+                continue
+            }
+            claim(descriptor, chosen, claimed)
+        }
+
+        return chosen.distinctBy { it.coordinates.notation() }
     }
-    chosen += descriptor
-  }
+
+    private fun claim(
+        descriptor: Descriptor,
+        chosen: MutableList<Descriptor>,
+        claimed: MutableSet<String>,
+    ) {
+        val slot = descriptor.slot()
+        if (slot != null && !claimed.add(slot)) {
+            val owner = chosen.first { it.slot() == slot }
+            error(
+                "iridium ${descriptor.kind.name.lowercase()}s " +
+                    "${owner.coordinates.notation()} and ${descriptor.coordinates.notation()} " +
+                    "both provide '$slot'",
+            )
+        }
+        chosen += descriptor
+    }
 }

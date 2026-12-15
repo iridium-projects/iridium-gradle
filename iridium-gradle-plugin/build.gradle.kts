@@ -2,11 +2,11 @@ plugins {
     `kotlin-dsl`
     `java-gradle-plugin`
     `maven-publish`
-    alias(libs.plugins.iridium.test)
 }
 
 group = "cc.asylum"
-version = providers.gradleProperty("releaseVersion").getOrElse("0.0.1")
+val releaseVersion = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.iridium.gradle.get())
+version = releaseVersion
 
 java {
     toolchain {
@@ -17,16 +17,47 @@ java {
 repositories {
     gradlePluginPortal()
     mavenCentral()
-    maven {
-        url = uri("https://maven.iridium4j.io/releases")
-    }
-    if (rootDir.name != "iridium") {
-        mavenLocal()
-    }
 }
 
 dependencies {
     implementation(libs.shadow)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+val generatedManifestDir = layout.buildDirectory.dir("generated/sources/iridiumManifest/kotlin")
+
+val generateIridiumManifest = tasks.register("generateIridiumManifest") {
+    val outputDir = generatedManifestDir
+    val iridiumVersion = libs.versions.iridium.asProvider().get()
+    val platformVersion = releaseVersion
+
+    inputs.property("iridiumVersion", iridiumVersion)
+    inputs.property("platformVersion", platformVersion)
+    outputs.dir(outputDir)
+
+    doLast {
+        val file = outputDir.get().file("cc/asylum/iridium/gradle/IridiumManifest.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package cc.asylum.iridium.gradle
+
+            internal object IridiumManifest {
+                const val IRIDIUM_VERSION: String = "$iridiumVersion"
+                const val PLATFORM_VERSION: String = "$platformVersion"
+            }
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
+sourceSets.main {
+    kotlin.srcDir(generateIridiumManifest.map { generatedManifestDir.get() })
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 gradlePlugin {
@@ -49,15 +80,24 @@ gradlePlugin {
 publishing {
     repositories {
         maven {
-            name = "nexus"
+            name = "artifacts"
             url = uri(
-                if (version.toString().endsWith("-SNAPSHOT")) {
-                    "https://nexus.int.yyuh.de/repository/maven-snapshots"
+                if (releaseVersion.endsWith("-SNAPSHOT")) {
+                    "https://artifacts.int.yyuh.de/repository/maven-snapshots"
                 } else {
-                    "https://nexus.int.yyuh.de/repository/maven-releases"
+                    "https://artifacts.int.yyuh.de/repository/maven-releases"
                 },
             )
-            credentials(PasswordCredentials::class)
+            credentials(PasswordCredentials::class) {
+                username = providers.gradleProperty("artifactsUsername")
+                    .orElse(providers.gradleProperty("nexusUsername"))
+                    .orElse(providers.environmentVariable("ARTIFACTS_USERNAME"))
+                    .orNull
+                password = providers.gradleProperty("artifactsPassword")
+                    .orElse(providers.gradleProperty("nexusPassword"))
+                    .orElse(providers.environmentVariable("ARTIFACTS_PASSWORD"))
+                    .orNull
+            }
         }
     }
 }

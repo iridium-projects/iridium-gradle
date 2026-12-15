@@ -11,125 +11,164 @@ import org.junit.jupiter.api.assertThrows
 
 class ResolverTest {
 
-  @Test
-  fun defaultsFillTheirSlots() {
-    val selection = Resolver.resolve(
-      discovered = listOf(openapi()),
-      declared = emptyList(),
-      defaults = defaults(),
-    )
+    @Test
+    fun defaultsFillTheirSlots() {
+        val selection = Resolver.resolve(
+            discovered = listOf(openapi()),
+            declared = emptyList(),
+            defaultComponents = defaults(),
+        )
 
-    assertEquals(
-      listOf(
-        "cc.asylum:iridium-web-undertow:0.0.1",
-        "cc.asylum:iridium-json-avaje:0.0.1",
-        "cc.asylum:iridium-xml-jackson:0.0.1",
-      ),
-      selection.components.map { it.coordinates.notation() },
-    )
-    assertTrue(selection.extensions.isEmpty())
-  }
-
-  @Test
-  fun declaredComponentReplacesTheDefaultSlot() {
-    val jetty = undertow("cc.asylum", "iridium-web-jetty")
-    val selection = Resolver.resolve(
-      discovered = listOf(jetty),
-      declared = listOf(ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null)),
-      defaults = defaults(),
-    )
-
-    assertEquals(
-      listOf(
-        "cc.asylum:iridium-web-jetty:0.0.1",
-        "cc.asylum:iridium-json-avaje:0.0.1",
-        "cc.asylum:iridium-xml-jackson:0.0.1",
-      ),
-      selection.components.map { it.coordinates.notation() },
-    )
-  }
-
-  @Test
-  fun declaredJsonComponentReplacesTheDefault() {
-    val jackson = json("iridium-json-jackson")
-    val selection = Resolver.resolve(
-      discovered = listOf(jackson),
-      declared = listOf(ModuleRef("cc.asylum", "iridium-json-jackson", "0.0.1", null)),
-      defaults = defaults(),
-    )
-
-    assertEquals(
-      listOf(
-        "cc.asylum:iridium-json-jackson:0.0.1",
-        "cc.asylum:iridium-web-undertow:0.0.1",
-        "cc.asylum:iridium-xml-jackson:0.0.1",
-      ),
-      selection.components.map { it.coordinates.notation() },
-    )
-  }
-
-  @Test
-  fun extensionsAreOptIn() {
-    val declared = listOf(ModuleRef("cc.asylum", "iridium-openapi", "0.0.1", null))
-    val selection = Resolver.resolve(
-      discovered = listOf(openapi()),
-      declared = declared,
-      defaults = listOf(json()),
-    )
-
-    assertEquals(listOf("cc.asylum:iridium-openapi:0.0.1"), selection.extensions.map { it.coordinates.notation() })
-  }
-
-  @Test
-  fun twoDeclaredProvidersOfTheSameSlotFail() {
-    val jetty = undertow("cc.asylum", "iridium-web-jetty")
-    val declared = listOf(
-      ModuleRef("cc.asylum", "iridium-web-undertow", "0.0.1", null),
-      ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null),
-    )
-
-    val failure = assertThrows<IllegalStateException> {
-      Resolver.resolve(
-        discovered = listOf(undertow(), jetty),
-        declared = declared,
-        defaults = emptyList(),
-      )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            selection.components.map { it.coordinates.notation() },
+        )
+        assertTrue(selection.extensions.isEmpty())
     }
 
-    assertTrue(failure.message!!.contains("web-server"))
-  }
+    @Test
+    fun declaredComponentReplacesTheDefaultSlot() {
+        val jetty = undertow("cc.asylum", "iridium-web-jetty")
+        val selection = Resolver.resolve(
+            discovered = listOf(jetty),
+            declared = listOf(ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null)),
+            defaultComponents = defaults(),
+        )
 
-  private fun defaults(): List<Descriptor> {
-    return listOf(undertow(), json(), xml())
-  }
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-web-jetty:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            selection.components.map { it.coordinates.notation() },
+        )
+    }
 
-  private fun undertow(group: String = "cc.asylum", name: String = "iridium-web-undertow"): Descriptor {
-    return Descriptor(Kind.COMPONENT, Coordinates(group, name, "0.0.1"), "web-server", emptyList(), false, true)
-  }
+    @Test
+    fun disabledSlotDropsDefaultComponent() {
+        val selection = Resolver.resolve(
+            discovered = emptyList(),
+            declared = emptyList(),
+            defaultComponents = defaults(),
+            disabledSlots = setOf("xml"),
+        )
 
-  private fun json(name: String = "iridium-json-avaje"): Descriptor {
-    return Descriptor(
-      Kind.COMPONENT,
-      Coordinates("cc.asylum", name, "0.0.1"),
-      "json",
-      listOf("io.avaje:avaje-jsonb-generator"),
-      true,
-      true,
-    )
-  }
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+            ),
+            selection.components.map { it.coordinates.notation() },
+        )
+    }
 
-  private fun xml(name: String = "iridium-xml-jackson"): Descriptor {
-    return Descriptor(
-      Kind.COMPONENT,
-      Coordinates("cc.asylum", name, "0.0.1"),
-      "xml",
-      emptyList(),
-      true,
-      true,
-    )
-  }
+    @Test
+    fun extensionsAreOptInByDefault() {
+        val declared = listOf(ModuleRef("cc.asylum", "iridium-openapi", "0.0.1", null))
+        val selection = Resolver.resolve(
+            discovered = listOf(openapi()),
+            declared = declared,
+            defaultComponents = listOf(json()),
+        )
 
-  private fun openapi(): Descriptor {
-    return Descriptor(Kind.EXTENSION, Coordinates("cc.asylum", "iridium-openapi", "0.0.1"), null, emptyList(), true, true)
-  }
+        assertEquals(
+            listOf("cc.asylum:iridium-openapi:0.0.1"),
+            selection.extensions.map { it.coordinates.notation() },
+        )
+    }
+
+    @Test
+    fun defaultExtensionsCanBeDisabledOrOverridden() {
+        val customOpenApi = Descriptor(
+            Kind.EXTENSION,
+            Coordinates("cc.asylum", "iridium-openapi", "0.2.0"),
+            null,
+            emptyList(),
+            true,
+            true,
+        )
+        val actuator = Descriptor(
+            Kind.EXTENSION,
+            Coordinates("cc.asylum", "iridium-actuator", "0.0.1"),
+            null,
+            emptyList(),
+            false,
+            true,
+        )
+
+        val selection = Resolver.resolve(
+            discovered = listOf(customOpenApi),
+            declared = listOf(ModuleRef("cc.asylum", "iridium-openapi", "0.2.0", null)),
+            defaultComponents = emptyList(),
+            defaultExtensions = listOf(openapi(), actuator),
+            disabledExtensions = setOf("iridium-actuator"),
+        )
+
+        assertEquals(
+            listOf("cc.asylum:iridium-openapi:0.2.0"),
+            selection.extensions.map { it.coordinates.notation() },
+        )
+    }
+
+    @Test
+    fun twoDeclaredProvidersOfTheSameSlotFail() {
+        val jetty = undertow("cc.asylum", "iridium-web-jetty")
+        val declared = listOf(
+            ModuleRef("cc.asylum", "iridium-web-undertow", "0.0.1", null),
+            ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null),
+        )
+
+        val failure = assertThrows<IllegalStateException> {
+            Resolver.resolve(
+                discovered = listOf(undertow(), jetty),
+                declared = declared,
+                defaultComponents = emptyList(),
+            )
+        }
+
+        assertTrue(failure.message!!.contains("web-server"))
+    }
+
+    @Test
+    fun versionlessModuleRefProducesGroupAndNameNotation() {
+        val ref = ModuleRef("cc.asylum", "iridium-openapi", null, null)
+        assertEquals("cc.asylum:iridium-openapi", ref.notation())
+    }
+
+    private fun defaults(): List<Descriptor> = listOf(undertow(), json(), xml())
+
+    private fun undertow(group: String = "cc.asylum", name: String = "iridium-web-undertow"): Descriptor {
+        return Descriptor(Kind.COMPONENT, Coordinates(group, name, "0.0.1"), "web-server", emptyList(), false, true)
+    }
+
+    private fun json(name: String = "iridium-json-avaje"): Descriptor {
+        return Descriptor(
+            Kind.COMPONENT,
+            Coordinates("cc.asylum", name, "0.0.1"),
+            "json",
+            listOf("io.avaje:avaje-jsonb-generator"),
+            true,
+            true,
+        )
+    }
+
+    private fun xml(name: String = "iridium-xml-jackson"): Descriptor {
+        return Descriptor(
+            Kind.COMPONENT,
+            Coordinates("cc.asylum", name, "0.0.1"),
+            "xml",
+            emptyList(),
+            true,
+            true,
+        )
+    }
+
+    private fun openapi(): Descriptor {
+        return Descriptor(Kind.EXTENSION, Coordinates("cc.asylum", "iridium-openapi", "0.0.1"), null, emptyList(), true, true)
+    }
 }
