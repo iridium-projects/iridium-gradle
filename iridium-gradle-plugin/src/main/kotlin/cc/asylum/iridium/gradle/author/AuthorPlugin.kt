@@ -100,6 +100,7 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
     return when (spec.provides.orNull) {
       Slots.JSON, Slots.XML -> "cc.asylum:iridium-serialization"
       Slots.WEB_SERVER -> "cc.asylum:iridium-web"
+      Slots.WEBSOCKET -> "cc.asylum:iridium-ws"
       else -> "cc.asylum:iridium-core"
     }
   }

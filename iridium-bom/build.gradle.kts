@@ -13,6 +13,7 @@ dependencies {
         api(libs.iridium.serialization)
         api(libs.iridium.log)
         api(libs.iridium.codegen)
+        api(libs.iridium.ws)
         api(libs.iridium.config)
         api(libs.iridium.web.undertow)
         api(libs.iridium.json.avaje)

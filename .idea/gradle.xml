@@ -22,14 +22,23 @@
               <build path="$PROJECT_DIR$/../iridium-framework" name="iridium">
                 <projects>
                   <project path="$PROJECT_DIR$/../iridium-framework" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-bom" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-codegen" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-config" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-core" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-data" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-entity" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-migration" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-repository" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-specification" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-event" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-hot-reloading" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-log" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-messaging" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-serialization" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-validation" />
                   <project path="$PROJECT_DIR$/../iridium-framework/iridium-web" />
+                  <project path="$PROJECT_DIR$/../iridium-framework/iridium-ws" />
                 </projects>
               </build>
               <build path="$PROJECT_DIR$/../iridium-framework/buildSrc" name="buildSrc">
@@ -50,14 +59,23 @@
             <option value="$PROJECT_DIR$/../iridium-conventions" />
             <option value="$PROJECT_DIR$/../iridium-framework" />
             <option value="$PROJECT_DIR$/../iridium-framework/buildSrc" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-bom" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-codegen" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-config" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-core" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-data" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-entity" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-migration" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-repository" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-data/iridium-data-specification" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-event" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-hot-reloading" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-log" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-messaging" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-serialization" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-validation" />
             <option value="$PROJECT_DIR$/../iridium-framework/iridium-web" />
+            <option value="$PROJECT_DIR$/../iridium-framework/iridium-ws" />
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/iridium" />
             <option value="$PROJECT_DIR$/iridium-bom" />
