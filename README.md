@@ -4,7 +4,7 @@ Gradle plugin and the `iridium` aggregator for the framework.
 
 ```kotlin
 plugins {
-    id("cc.asylum.iridium") version "0.0.1"
+    id("cc.asylum.iridium") version "27.0.0"
 }
 ```
 
