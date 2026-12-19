@@ -26,6 +26,7 @@ dependencies {
         api(libs.iridium.event)
         api(libs.iridium.messaging)
         api(libs.iridium.hot.reloading)
+        api(libs.iridium.bean.graph)
 
         api(libs.iridium.web.undertow)
         api(libs.iridium.json.avaje)
@@ -53,6 +54,7 @@ dependencies {
         api(libs.jctools)
         api(libs.jmh.core)
         api(libs.jmh.generator)
+        api(libs.picocli)
         api(libs.junit.jupiter)
         api(libs.mockito.core)
         api(libs.mockito.junit.jupiter)

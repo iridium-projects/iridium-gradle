@@ -13,7 +13,9 @@ import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.toolchain.JavaLauncher
+import org.gradle.process.ExecOperations
 import java.io.File
+import javax.inject.Inject
 
 abstract class IridiumDevTask : DefaultTask() {
 
@@ -68,6 +70,9 @@ abstract class IridiumDevTask : DefaultTask() {
     @get:Internal
     abstract val workingDir: Property<File>
 
+    @get:Inject
+    abstract val execOperations: ExecOperations
+
     @TaskAction
     fun runDev() {
         val launcher = javaLauncher.get()
@@ -80,12 +85,15 @@ abstract class IridiumDevTask : DefaultTask() {
         var rapidRestarts = 0
         while (rapidRestarts < MAX_CONSECUTIVE_RAPID_RESTARTS) {
             val startedAt = System.currentTimeMillis()
-            val process = ProcessBuilder(command)
-                .directory(dir)
-                .inheritIO()
-                .start()
+            val result = execOperations.exec {
+                commandLine(command)
+                workingDir(dir)
+                standardOutput = System.out
+                errorOutput = System.err
+                isIgnoreExitValue = true
+            }
 
-            val exitCode = process.waitFor()
+            val exitCode = result.exitValue
             if (exitCode == 0) {
                 return
             }

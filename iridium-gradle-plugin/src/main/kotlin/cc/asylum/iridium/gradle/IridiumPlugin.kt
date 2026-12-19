@@ -11,6 +11,7 @@ import cc.asylum.iridium.gradle.resolve.Discovery
 import cc.asylum.iridium.gradle.resolve.Resolver
 import cc.asylum.iridium.gradle.resolve.Selection
 import cc.asylum.iridium.gradle.resolve.Wiring
+import cc.asylum.iridium.gradle.task.IridiumBeanGraphTask
 import cc.asylum.iridium.gradle.task.IridiumDevTask
 import cc.asylum.iridium.gradle.task.IridiumInfoTask
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
@@ -30,6 +31,7 @@ class IridiumPlugin : Plugin<Project> {
     private companion object {
         const val MAIN_CLASS = "cc.asylum.iridium.Main"
         const val DEV_AGENT_CONFIG = "iridiumDevAgent"
+        const val BEAN_GRAPH_TOOL_CONFIG = "iridiumBeanGraphTool"
     }
 
     override fun apply(project: Project) {
@@ -73,6 +75,11 @@ class IridiumPlugin : Plugin<Project> {
             isTransitive = false
         }
 
+        val beanGraphToolConfig = project.configurations.create(BEAN_GRAPH_TOOL_CONFIG) {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+        }
+
         val devTask = project.tasks.register("iridiumDev", IridiumDevTask::class.java) {
             group = "iridium"
             description = "Runs the Iridium application in development mode with hot reloading."
@@ -102,6 +109,19 @@ class IridiumPlugin : Plugin<Project> {
             mainClass.set(iridium.mainClass)
             disabledSlots.set(iridium.components.disabledSlots)
             hotReloadEnabled.set(iridium.dev.hotReload)
+        }
+
+        project.tasks.register("iridiumBeanGraph", IridiumBeanGraphTask::class.java) {
+            group = "iridium"
+            description = "Maps all Iridium beans and their dependencies to a JSON graph in the root build directory."
+            dependsOn(project.tasks.named("classes"))
+
+            val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
+            javaLauncher.set(toolchains.launcherFor(javaExt.toolchain))
+            projectName.set(project.name)
+            classpath.from(mainSourceSet.runtimeClasspath)
+            toolClasspath.from(beanGraphToolConfig)
+            outputFile.convention(project.rootProject.layout.buildDirectory.file("bean-graph.json"))
         }
 
         project.afterEvaluate {
@@ -153,6 +173,8 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("implementation", platform)
         project.dependencies.add("annotationProcessor", platform)
         project.dependencies.add("testImplementation", platform)
+        project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, platform)
+        project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, "cc.asylum:iridium-bean-graph:$version")
 
         // Core framework aggregator (ships all modules in iridium-framework/iridium-bom + Main)
         project.dependencies.add("implementation", "cc.asylum:iridium:$version")
@@ -161,10 +183,12 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-event:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-web:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-validation:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-bean-graph:$version")
     }
 
     private fun wire(project: Project, iridium: IridiumExtension): Selection {
@@ -231,6 +255,7 @@ class IridiumPlugin : Plugin<Project> {
             archiveClassifier.set("")
             duplicatesStrategy = DuplicatesStrategy.INCLUDE
             mergeServiceFiles()
+            exclude("META-INF/iridium/**")
         }
 
         if (fatJar) {

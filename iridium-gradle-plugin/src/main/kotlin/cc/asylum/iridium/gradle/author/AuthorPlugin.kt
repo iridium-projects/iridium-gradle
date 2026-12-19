@@ -62,6 +62,7 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
 
         val frameworkModules = frameworkModules(spec)
         project.dependencies.add("api", "cc.asylum:iridium-core")
+        project.dependencies.add("api", "cc.asylum:iridium-event")
         project.dependencies.add("api", "cc.asylum:iridium-config")
         project.dependencies.add("api", "cc.asylum:iridium-log")
         for (module in frameworkModules) {
@@ -71,7 +72,11 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         project.dependencies.add("compileOnly", "cc.asylum:iridium-codegen")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-codegen")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-event")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config")
+        if (kind == Kind.EXTENSION) {
+            project.dependencies.add("annotationProcessor", "cc.asylum:iridium-bean-graph")
+        }
         for (module in frameworkModules) {
             project.dependencies.add("annotationProcessor", module)
         }
