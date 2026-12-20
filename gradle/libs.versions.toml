@@ -12,6 +12,8 @@ forgery = "27.0.0"
 
 lombok = "1.18.48"
 slf4j = "2.0.16"
+log4j = "2.24.3"
+disruptor = "4.0.0"
 snakeyaml = "2.3"
 undertow = "2.4.3.Final"
 avaje-jsonb = "3.16"
@@ -63,6 +65,10 @@ forgery-jodist = { module = "cc.asylum:forgery-jodist", version.ref = "forgery" 
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-jul = { module = "org.slf4j:jul-to-slf4j", version.ref = "slf4j" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+log4j-slf4j2-impl = { module = "org.apache.logging.log4j:log4j-slf4j2-impl", version.ref = "log4j" }
+disruptor = { module = "com.lmax:disruptor", version.ref = "disruptor" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 undertow-core = { module = "io.undertow:undertow-core", version.ref = "undertow" }
 avaje-jsonb = { module = "io.avaje:avaje-jsonb", version.ref = "avaje-jsonb" }

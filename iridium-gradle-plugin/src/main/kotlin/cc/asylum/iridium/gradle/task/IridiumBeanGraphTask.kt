@@ -4,11 +4,14 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.OutputFiles
 import org.gradle.api.tasks.TaskAction
 import org.gradle.jvm.toolchain.JavaLauncher
 import java.io.File
@@ -16,7 +19,7 @@ import java.io.File
 abstract class IridiumBeanGraphTask : DefaultTask() {
 
     private companion object {
-        const val MAIN_CLASS = "cc.asylum.iridium.graph.BeanGraphCommand"
+        const val MAIN_CLASS = "cc.asylum.iridium.graph.cli.BeanGraphCommand"
     }
 
     @get:Nested
@@ -34,6 +37,20 @@ abstract class IridiumBeanGraphTask : DefaultTask() {
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
+    @get:Input
+    abstract val diagramFormats: ListProperty<String>
+
+    @get:OutputFiles
+    val diagramFiles: Provider<List<File>>
+        get() = outputFile.zip(diagramFormats) { jsonFile, formats ->
+            val base = jsonFile.asFile.absolutePath.removeSuffix(".json")
+            formats
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() && it != "none" }
+                .distinct()
+                .map { ext -> File("$base.$ext") }
+        }
+
     @TaskAction
     fun generate() {
         val output = outputFile.get().asFile
@@ -44,9 +61,16 @@ abstract class IridiumBeanGraphTask : DefaultTask() {
             .distinctBy { it.absolutePath }
             .joinToString(File.pathSeparator) { it.absolutePath }
 
+        val normalizedFormats = diagramFormats.get()
+            .map { it.trim().lowercase() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+        val formatArg = if (normalizedFormats.isEmpty()) "none" else normalizedFormats.joinToString(",")
+
         val javaExecutable = javaLauncher.get().executablePath.asFile.absolutePath
         val command = listOf(
             javaExecutable,
+            "-Djava.awt.headless=true",
             "-cp",
             execClasspath,
             MAIN_CLASS,
@@ -54,6 +78,8 @@ abstract class IridiumBeanGraphTask : DefaultTask() {
             projectName.get(),
             "--output",
             output.absolutePath,
+            "--format",
+            formatArg,
         )
 
         val process = ProcessBuilder(command)

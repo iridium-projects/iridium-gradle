@@ -113,7 +113,7 @@ class IridiumPlugin : Plugin<Project> {
 
         project.tasks.register("iridiumBeanGraph", IridiumBeanGraphTask::class.java) {
             group = "iridium"
-            description = "Maps all Iridium beans and their dependencies to a JSON graph in the root build directory."
+            description = "Maps all Iridium beans and their dependencies to a JSON graph and UML diagrams in the root build directory."
             dependsOn(project.tasks.named("classes"))
 
             val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
@@ -122,6 +122,7 @@ class IridiumPlugin : Plugin<Project> {
             classpath.from(mainSourceSet.runtimeClasspath)
             toolClasspath.from(beanGraphToolConfig)
             outputFile.convention(project.rootProject.layout.buildDirectory.file("bean-graph.json"))
+            diagramFormats.convention(listOf("svg", "png"))
         }
 
         project.afterEvaluate {
