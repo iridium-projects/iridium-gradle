@@ -27,6 +27,7 @@ dependencies {
         api(libs.iridium.messaging)
         api(libs.iridium.hot.reloading)
         api(libs.iridium.bean.graph)
+        api(libs.iridium.openapi.generator)
 
         api(libs.iridium.web.undertow)
         api(libs.iridium.json.avaje)
@@ -47,6 +48,8 @@ dependencies {
         api(libs.jackson.dataformat.xml)
         api(libs.jackson.databind)
         api(libs.swagger.core)
+        api(libs.swagger.parser.v3)
+        api(libs.commons.lang3)
         api(libs.jimmer.sql)
         api(libs.jimmer.apt)
         api(libs.hikaricp)

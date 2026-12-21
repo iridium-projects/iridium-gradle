@@ -17,6 +17,7 @@ abstract class IridiumExtension @Inject constructor(
     val extensionSpec: ExtensionsSpec = objects.newInstance(ExtensionsSpec::class.java)
     val dev: DevSpec = objects.newInstance(DevSpec::class.java)
     val packaging: PackagingSpec = objects.newInstance(PackagingSpec::class.java)
+    val openApi: OpenApiSpec = objects.newInstance(OpenApiSpec::class.java)
 
     fun components(action: Action<in ComponentsSpec>) {
         action.execute(components)
@@ -32,5 +33,9 @@ abstract class IridiumExtension @Inject constructor(
 
     fun packaging(action: Action<in PackagingSpec>) {
         action.execute(packaging)
+    }
+
+    fun openApi(action: Action<in OpenApiSpec>) {
+        action.execute(openApi)
     }
 }

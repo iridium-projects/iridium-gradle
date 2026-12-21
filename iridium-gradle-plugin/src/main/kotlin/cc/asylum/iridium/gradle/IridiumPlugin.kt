@@ -14,6 +14,7 @@ import cc.asylum.iridium.gradle.resolve.Wiring
 import cc.asylum.iridium.gradle.task.IridiumBeanGraphTask
 import cc.asylum.iridium.gradle.task.IridiumDevTask
 import cc.asylum.iridium.gradle.task.IridiumInfoTask
+import cc.asylum.iridium.gradle.task.IridiumOpenApiGenerateTask
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -32,6 +33,7 @@ class IridiumPlugin : Plugin<Project> {
         const val MAIN_CLASS = "cc.asylum.iridium.Main"
         const val DEV_AGENT_CONFIG = "iridiumDevAgent"
         const val BEAN_GRAPH_TOOL_CONFIG = "iridiumBeanGraphTool"
+        const val OPENAPI_GEN_TOOL_CONFIG = "iridiumOpenApiGeneratorTool"
     }
 
     override fun apply(project: Project) {
@@ -50,6 +52,9 @@ class IridiumPlugin : Plugin<Project> {
         iridium.mainClass.convention(MAIN_CLASS)
 
         val mainSourceSet = javaExt.sourceSets.getByName("main")
+        iridium.openApi.outputDir.convention(
+            project.layout.buildDirectory.dir("generated/sources/openapi/java/main"),
+        )
         iridium.dev.watchDirs.from(
             project.layout.buildDirectory.dir("classes/java/main"),
             project.layout.buildDirectory.dir("resources/main"),
@@ -76,6 +81,11 @@ class IridiumPlugin : Plugin<Project> {
         }
 
         val beanGraphToolConfig = project.configurations.create(BEAN_GRAPH_TOOL_CONFIG) {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+        }
+
+        val openApiGenToolConfig = project.configurations.create(OPENAPI_GEN_TOOL_CONFIG) {
             isCanBeConsumed = false
             isCanBeResolved = true
         }
@@ -119,10 +129,31 @@ class IridiumPlugin : Plugin<Project> {
             val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
             javaLauncher.set(toolchains.launcherFor(javaExt.toolchain))
             projectName.set(project.name)
-            classpath.from(mainSourceSet.runtimeClasspath)
+            classpath.from(mainSourceSet.output)
             toolClasspath.from(beanGraphToolConfig)
             outputFile.convention(project.rootProject.layout.buildDirectory.file("bean-graph.json"))
             diagramFormats.convention(listOf("svg", "png"))
+        }
+
+        val openApiGenTask = project.tasks.register("iridiumGenerateOpenApi", IridiumOpenApiGenerateTask::class.java) {
+            group = "iridium"
+            description = "Generates Iridium API interfaces and models from an OpenAPI specification."
+
+            val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
+            javaLauncher.set(toolchains.launcherFor(javaExt.toolchain))
+            toolClasspath.from(openApiGenToolConfig)
+            inputSpec.set(iridium.openApi.inputSpec)
+            outputDir.set(iridium.openApi.outputDir)
+            basePackage.set(iridium.openApi.basePackage)
+            apiPackage.set(iridium.openApi.apiPackage)
+            modelPackage.set(iridium.openApi.modelPackage)
+            mode.set(iridium.openApi.mode)
+            grouping.set(iridium.openApi.grouping)
+            interfaceSuffix.set(iridium.openApi.interfaceSuffix)
+            generateModels.set(iridium.openApi.generateModels)
+            validation.set(iridium.openApi.validation)
+            openApiAnnotations.set(iridium.openApi.openApiAnnotations)
+            blocking.set(iridium.openApi.blocking)
         }
 
         project.afterEvaluate {
@@ -132,6 +163,20 @@ class IridiumPlugin : Plugin<Project> {
             if (iridium.dev.hotReload.get()) {
                 val version = iridium.version.get()
                 project.dependencies.add(DEV_AGENT_CONFIG, "cc.asylum:iridium-hot-reloading:$version")
+            }
+
+            if (iridium.openApi.inputSpec.isPresent) {
+                val version = iridium.version.get()
+                val platformVersion = iridium.platformVersion.get()
+                project.dependencies.add(
+                    OPENAPI_GEN_TOOL_CONFIG,
+                    project.dependencies.platform("cc.asylum:iridium-platform:$platformVersion"),
+                )
+                project.dependencies.add(OPENAPI_GEN_TOOL_CONFIG, "cc.asylum:iridium-openapi-generator:$version")
+                mainSourceSet.java.srcDir(iridium.openApi.outputDir)
+                project.tasks.named("compileJava").configure {
+                    dependsOn(openApiGenTask)
+                }
             }
 
             val selection = wire(project, iridium)

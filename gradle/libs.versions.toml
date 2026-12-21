@@ -20,6 +20,8 @@ avaje-jsonb = "3.16"
 jackson-xml = "3.3.0"
 jackson2 = "2.18.2"
 swagger = "2.2.54"
+swagger-parser = "2.1.25"
+commons-lang3 = "3.17.0"
 jimmer = "0.12.3"
 hikaricp = "5.1.0"
 archunit = "1.5.1"
@@ -50,6 +52,7 @@ iridium-event = { module = "cc.asylum:iridium-event", version.ref = "iridium" }
 iridium-messaging = { module = "cc.asylum:iridium-messaging", version.ref = "iridium" }
 iridium-hot-reloading = { module = "cc.asylum:iridium-hot-reloading", version.ref = "iridium" }
 iridium-bean-graph = { module = "cc.asylum:iridium-bean-graph", version.ref = "iridium" }
+iridium-openapi-generator = { module = "cc.asylum:iridium-openapi-generator", version.ref = "iridium" }
 
 # Iridium components & extensions
 iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref = "iridium-web-undertow" }
@@ -76,6 +79,8 @@ avaje-jsonb-generator = { module = "io.avaje:avaje-jsonb-generator", version.ref
 jackson-dataformat-xml = { module = "tools.jackson.dataformat:jackson-dataformat-xml", version.ref = "jackson-xml" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
 swagger-core = { module = "io.swagger.core.v3:swagger-core", version.ref = "swagger" }
+swagger-parser-v3 = { module = "io.swagger.parser.v3:swagger-parser-v3", version.ref = "swagger-parser" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
 jimmer-sql = { module = "org.babyfish.jimmer:jimmer-sql", version.ref = "jimmer" }
 jimmer-apt = { module = "org.babyfish.jimmer:jimmer-apt", version.ref = "jimmer" }
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }

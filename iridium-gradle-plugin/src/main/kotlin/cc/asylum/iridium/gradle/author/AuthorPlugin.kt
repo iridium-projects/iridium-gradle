@@ -74,9 +74,6 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-core")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-event")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config")
-        if (kind == Kind.EXTENSION) {
-            project.dependencies.add("annotationProcessor", "cc.asylum:iridium-bean-graph")
-        }
         for (module in frameworkModules) {
             project.dependencies.add("annotationProcessor", module)
         }
