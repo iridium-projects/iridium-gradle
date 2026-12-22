@@ -3,7 +3,6 @@ package cc.asylum.iridium.conventions
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
 import org.gradle.api.initialization.resolve.RepositoriesMode
-import java.net.URI
 
 class IridiumSettingsPlugin : Plugin<Settings> {
 
@@ -24,14 +23,6 @@ class IridiumSettingsPlugin : Plugin<Settings> {
                     mavenLocal()
                 }
                 mavenCentral()
-                maven {
-                    name = "iridiumReleases"
-                    url = URI.create("https://maven.iridium4j.io/releases")
-                }
-                maven {
-                    name = "artifactsPublic"
-                    url = URI.create("https://artifacts.int.yyuh.de/repository/maven-public")
-                }
             }
 
             versionCatalogs {

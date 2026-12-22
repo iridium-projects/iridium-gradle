@@ -25,7 +25,6 @@ import org.gradle.api.tasks.application.CreateStartScripts
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
-import java.net.URI
 
 class IridiumPlugin : Plugin<Project> {
 
@@ -61,10 +60,8 @@ class IridiumPlugin : Plugin<Project> {
         )
 
         if (project.repositories.isEmpty()) {
+            project.repositories.mavenLocal()
             project.repositories.mavenCentral()
-            project.repositories.maven {
-                url = URI.create("https://maven.iridium4j.io/releases")
-            }
         }
 
         project.tasks.withType(JavaCompile::class.java).configureEach {
