@@ -14,7 +14,7 @@ class ResolverTest {
     @Test
     fun defaultsFillTheirSlots() {
         val selection = Resolver.resolve(
-            discovered = listOf(openapi()),
+            discovered = listOf(webModule(), serializationModule(), openapi()),
             declared = emptyList(),
             defaultComponents = defaults(),
         )
@@ -27,6 +27,10 @@ class ResolverTest {
             ),
             selection.components.map { it.coordinates.notation() },
         )
+        assertEquals(
+            listOf("cc.asylum:iridium-web", "cc.asylum:iridium-serialization"),
+            selection.modules.map { it.coordinates.notation() },
+        )
         assertTrue(selection.extensions.isEmpty())
     }
 
@@ -34,7 +38,7 @@ class ResolverTest {
     fun declaredComponentReplacesTheDefaultSlot() {
         val jetty = undertow("cc.asylum", "iridium-web-jetty")
         val selection = Resolver.resolve(
-            discovered = listOf(jetty),
+            discovered = listOf(webModule(), serializationModule(), jetty),
             declared = listOf(ModuleRef("cc.asylum", "iridium-web-jetty", "0.0.1", null)),
             defaultComponents = defaults(),
         )
@@ -52,7 +56,7 @@ class ResolverTest {
     @Test
     fun disabledSlotDropsDefaultComponent() {
         val selection = Resolver.resolve(
-            discovered = emptyList(),
+            discovered = listOf(webModule(), serializationModule()),
             declared = emptyList(),
             defaultComponents = defaults(),
             disabledSlots = setOf("xml"),
@@ -144,7 +148,7 @@ class ResolverTest {
     fun declaredWebsocketComponentIsSelectedAlongsideDefaults() {
         val ws = websocket("iridium-netty-websocket")
         val selection = Resolver.resolve(
-            discovered = listOf(ws),
+            discovered = listOf(webModule(), serializationModule(), ws),
             declared = listOf(ModuleRef("cc.asylum", "iridium-netty-websocket", "0.0.1", null)),
             defaultComponents = defaults(),
         )
@@ -178,6 +182,136 @@ class ResolverTest {
         }
 
         assertTrue(failure.message!!.contains("websocket"))
+    }
+
+    @Test
+    fun onlyRequiredDefaultComponentsAreWired() {
+        val noneRequired = Resolver.resolve(
+            discovered = emptyList(),
+            declared = emptyList(),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertTrue(noneRequired.components.isEmpty())
+
+        val serializationOnly = Resolver.resolve(
+            discovered = listOf(serializationModule()),
+            declared = emptyList(),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            serializationOnly.components.map { it.coordinates.notation() },
+        )
+    }
+
+    @Test
+    fun moduleDescriptorActivatesDefaultWebsocketComponent() {
+        val wsModule = wsModule()
+
+        val withoutWs = Resolver.resolve(
+            discovered = listOf(webModule(), serializationModule()),
+            declared = emptyList(),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            withoutWs.components.map { it.coordinates.notation() },
+        )
+
+        val withWs = Resolver.resolve(
+            discovered = listOf(webModule(), serializationModule(), wsModule),
+            declared = emptyList(),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-netty-websocket:0.0.1",
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            withWs.components.map { it.coordinates.notation() },
+        )
+        assertTrue(withWs.modules.contains(wsModule))
+
+        val custom = websocket("iridium-other-websocket")
+        val replaced = Resolver.resolve(
+            discovered = listOf(webModule(), serializationModule(), wsModule, custom),
+            declared = listOf(ModuleRef("cc.asylum", "iridium-other-websocket", "0.0.1", null)),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-other-websocket:0.0.1",
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            replaced.components.map { it.coordinates.notation() },
+        )
+
+        val disabled = Resolver.resolve(
+            discovered = listOf(webModule(), serializationModule(), wsModule),
+            declared = emptyList(),
+            defaultComponents = Defaults.components("0.0.1"),
+            disabledSlots = setOf("websocket"),
+        )
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            disabled.components.map { it.coordinates.notation() },
+        )
+        assertTrue(disabled.modules.contains(wsModule))
+    }
+
+    @Test
+    fun extensionRequiresActivatesDefaultComponent() {
+        val wsExtension = Descriptor(
+            Kind.EXTENSION,
+            Coordinates("cc.asylum", "iridium-realtime", "0.0.1"),
+            null,
+            emptyList(),
+            true,
+            true,
+            requires = listOf("websocket"),
+        )
+        val selection = Resolver.resolve(
+            discovered = listOf(wsExtension),
+            declared = listOf(ModuleRef("cc.asylum", "iridium-realtime", "0.0.1", null)),
+            defaultComponents = Defaults.components("0.0.1"),
+        )
+        assertEquals(
+            listOf("cc.asylum:iridium-netty-websocket:0.0.1"),
+            selection.components.map { it.coordinates.notation() },
+        )
+    }
+
+    private fun webModule(): Descriptor = module("iridium-web", listOf("web-server"))
+
+    private fun serializationModule(): Descriptor = module("iridium-serialization", listOf("json", "xml"))
+
+    private fun wsModule(): Descriptor = module("iridium-ws", listOf("websocket"))
+
+    private fun module(name: String, requires: List<String>): Descriptor {
+        return Descriptor(
+            Kind.MODULE,
+            Coordinates("cc.asylum", name, ""),
+            null,
+            emptyList(),
+            true,
+            false,
+            requires = requires,
+        )
     }
 
     private fun defaults(): List<Descriptor> = listOf(undertow(), json(), xml())

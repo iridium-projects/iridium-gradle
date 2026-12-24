@@ -7,6 +7,7 @@ data class Descriptor(
   val processors: List<String>,
   val mirrorProcessor: Boolean,
   val runtime: Boolean,
+  val requires: List<String> = emptyList(),
 ) {
 
   fun slot(): String? = provides?.takeIf { it.isNotBlank() }

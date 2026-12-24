@@ -5,16 +5,25 @@ import org.gradle.api.artifacts.ProjectDependency
 
 internal object Declared {
 
-  private val scopes = listOf(
+  private val classpathScopes = listOf(
     "implementation",
     "api",
     "compileOnly",
     "runtimeOnly",
-    "annotationProcessor",
   )
 
+  private val scopes = classpathScopes + "annotationProcessor"
+
+  fun classpathModules(project: Project): List<ModuleRef> {
+    return collect(project, classpathScopes)
+  }
+
   fun modules(project: Project): List<ModuleRef> {
-    return scopes.flatMap { scope ->
+    return collect(project, scopes)
+  }
+
+  private fun collect(project: Project, targetScopes: List<String>): List<ModuleRef> {
+    return targetScopes.flatMap { scope ->
       val configuration = project.configurations.findByName(scope) ?: return@flatMap emptyList()
       configuration.dependencies.mapNotNull(ModuleRef::from)
     }

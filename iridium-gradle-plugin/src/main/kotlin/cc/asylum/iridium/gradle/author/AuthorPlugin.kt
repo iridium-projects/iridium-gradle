@@ -39,6 +39,7 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
             moduleName.set(project.provider { project.name })
             moduleVersion.set(project.provider { project.version.toString() })
             provides.set(spec.provides)
+            requires.set(spec.requires)
             processors.set(spec.processors)
             mirrorProcessor.set(spec.mirrorProcessor)
             runtime.set(spec.runtime)

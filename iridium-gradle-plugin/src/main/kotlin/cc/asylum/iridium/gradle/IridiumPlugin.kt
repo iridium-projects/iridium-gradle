@@ -231,7 +231,6 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-validation:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
-        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-ws:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-bean-graph:$version")
     }
 
@@ -256,13 +255,14 @@ class IridiumPlugin : Plugin<Project> {
 
         val selection = Resolver.resolve(
             discovered = Discovery.load(project, platformVersion),
-            declared = Declared.modules(project),
+            declared = Declared.classpathModules(project),
             defaultComponents = defaultComponents,
             defaultExtensions = defaultExtensions,
             disabledSlots = iridium.components.disabledSlots.get(),
             disabledExtensions = iridium.extensionSpec.disabled.get(),
         )
         Wiring.apply(project, selection)
+
         return selection
     }
 

@@ -14,18 +14,22 @@ internal object Resolver {
         disabledSlots: Set<String> = emptySet(),
         disabledExtensions: Set<String> = emptySet(),
     ): Selection {
+        val modules = discovered.filter { it.kind == Kind.MODULE }
         val requested = discovered.filter { descriptor ->
-            declared.any { it.matches(descriptor.coordinates) }
+            descriptor.kind != Kind.MODULE && declared.any { it.matches(descriptor.coordinates) }
         }
+        val requiredSlots = (modules + requested).flatMap { it.requires }.toSet()
         return Selection(
-            components = pickComponents(requested, defaultComponents, disabledSlots),
+            components = pickComponents(requested, defaultComponents, requiredSlots, disabledSlots),
             extensions = pickExtensions(requested, defaultExtensions, disabledExtensions),
+            modules = modules,
         )
     }
 
     private fun pickComponents(
         requested: List<Descriptor>,
         defaults: List<Descriptor>,
+        requiredSlots: Set<String>,
         disabledSlots: Set<String>,
     ): List<Descriptor> {
         val chosen = ArrayList<Descriptor>()
@@ -36,7 +40,7 @@ internal object Resolver {
 
         for (descriptor in defaults.filter { it.kind == Kind.COMPONENT }) {
             val slot = descriptor.slot()
-            if (slot != null && (slot in claimed || slot in disabledSlots)) {
+            if (slot != null && (slot in claimed || slot in disabledSlots || slot !in requiredSlots)) {
                 continue
             }
             claim(descriptor, chosen, claimed)

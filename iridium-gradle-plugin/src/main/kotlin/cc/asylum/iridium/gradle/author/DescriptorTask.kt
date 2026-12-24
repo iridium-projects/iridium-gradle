@@ -32,6 +32,9 @@ abstract class DescriptorTask : DefaultTask() {
   abstract val provides: Property<String>
 
   @get:Input
+  abstract val requires: ListProperty<String>
+
+  @get:Input
   abstract val processors: ListProperty<String>
 
   @get:Input
@@ -52,6 +55,7 @@ abstract class DescriptorTask : DefaultTask() {
       processors = processors.get(),
       mirrorProcessor = mirrorProcessor.get(),
       runtime = runtime.get(),
+      requires = requires.get(),
     )
     val directory = outputDirectory.get().asFile.resolve(DescriptorFormat.DIRECTORY)
     directory.mkdirs()

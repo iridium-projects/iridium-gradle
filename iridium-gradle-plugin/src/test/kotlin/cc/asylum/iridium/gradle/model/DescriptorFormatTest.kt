@@ -39,4 +39,22 @@ class DescriptorFormatTest {
 
     assertEquals(descriptor, DescriptorFormat.read(properties))
   }
+
+  @Test
+  fun roundTripsAModuleWithRequiredSlots() {
+    val descriptor = Descriptor(
+      kind = Kind.MODULE,
+      coordinates = Coordinates("cc.asylum", "iridium-serialization", ""),
+      provides = null,
+      processors = emptyList(),
+      mirrorProcessor = true,
+      runtime = false,
+      requires = listOf("json", "xml"),
+    )
+
+    val properties = Properties()
+    properties.load(DescriptorFormat.write(descriptor).byteInputStream())
+
+    assertEquals(descriptor, DescriptorFormat.read(properties))
+  }
 }
