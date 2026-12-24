@@ -5,6 +5,7 @@ iridium-web-undertow = "27.0.0"
 iridium-json-avaje = "27.0.0"
 iridium-xml-jackson = "27.0.0"
 iridium-xml-stax = "27.0.0"
+iridium-netty-websocket = "27.0.0"
 iridium-openapi = "27.0.0"
 iridium-actuator = "27.0.0"
 iridium-data-jimmer = "27.0.0"
@@ -33,6 +34,7 @@ jacoco = "0.8.15"
 shadow = "9.4.0"
 foojay = "1.0.0"
 picocli = "4.7.7"
+netty = "4.2.20.Final"
 
 [libraries]
 # Iridium framework core
@@ -59,6 +61,7 @@ iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref 
 iridium-json-avaje = { module = "cc.asylum:iridium-json-avaje", version.ref = "iridium-json-avaje" }
 iridium-xml-jackson = { module = "cc.asylum:iridium-xml-jackson", version.ref = "iridium-xml-jackson" }
 iridium-xml-stax = { module = "cc.asylum:iridium-xml-stax", version.ref = "iridium-xml-stax" }
+iridium-netty-websocket = { module = "cc.asylum:iridium-netty-websocket", version.ref = "iridium-netty-websocket" }
 iridium-openapi = { module = "cc.asylum:iridium-openapi", version.ref = "iridium-openapi" }
 iridium-actuator = { module = "cc.asylum:iridium-actuator", version.ref = "iridium-actuator" }
 iridium-data-jimmer = { module = "cc.asylum:iridium-data-jimmer", version.ref = "iridium-data-jimmer" }
@@ -89,6 +92,7 @@ jctools = { module = "org.jctools:jctools-core", version.ref = "jctools" }
 jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
 jmh-generator = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.ref = "jmh" }
 picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+netty-codec-http = { module = "io.netty:netty-codec-http", version.ref = "netty" }
 
 # Testing & build plugins
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }

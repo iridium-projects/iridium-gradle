@@ -140,6 +140,46 @@ class ResolverTest {
         assertEquals("cc.asylum:iridium-openapi", ref.notation())
     }
 
+    @Test
+    fun declaredWebsocketComponentIsSelectedAlongsideDefaults() {
+        val ws = websocket("iridium-netty-websocket")
+        val selection = Resolver.resolve(
+            discovered = listOf(ws),
+            declared = listOf(ModuleRef("cc.asylum", "iridium-netty-websocket", "0.0.1", null)),
+            defaultComponents = defaults(),
+        )
+
+        assertEquals(
+            listOf(
+                "cc.asylum:iridium-netty-websocket:0.0.1",
+                "cc.asylum:iridium-web-undertow:0.0.1",
+                "cc.asylum:iridium-json-avaje:0.0.1",
+                "cc.asylum:iridium-xml-jackson:0.0.1",
+            ),
+            selection.components.map { it.coordinates.notation() },
+        )
+    }
+
+    @Test
+    fun twoDeclaredWebsocketProvidersFail() {
+        val netty = websocket("iridium-netty-websocket")
+        val other = websocket("iridium-other-websocket")
+        val declared = listOf(
+            ModuleRef("cc.asylum", "iridium-netty-websocket", "0.0.1", null),
+            ModuleRef("cc.asylum", "iridium-other-websocket", "0.0.1", null),
+        )
+
+        val failure = assertThrows<IllegalStateException> {
+            Resolver.resolve(
+                discovered = listOf(netty, other),
+                declared = declared,
+                defaultComponents = defaults(),
+            )
+        }
+
+        assertTrue(failure.message!!.contains("websocket"))
+    }
+
     private fun defaults(): List<Descriptor> = listOf(undertow(), json(), xml())
 
     private fun undertow(group: String = "cc.asylum", name: String = "iridium-web-undertow"): Descriptor {
@@ -164,6 +204,17 @@ class ResolverTest {
             "xml",
             emptyList(),
             true,
+            true,
+        )
+    }
+
+    private fun websocket(name: String): Descriptor {
+        return Descriptor(
+            Kind.COMPONENT,
+            Coordinates("cc.asylum", name, "0.0.1"),
+            "websocket",
+            emptyList(),
+            false,
             true,
         )
     }

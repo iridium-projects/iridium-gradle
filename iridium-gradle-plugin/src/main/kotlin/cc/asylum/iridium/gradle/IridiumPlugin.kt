@@ -231,6 +231,7 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-config:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-validation:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-serialization:$version")
+        project.dependencies.add("annotationProcessor", "cc.asylum:iridium-ws:$version")
         project.dependencies.add("annotationProcessor", "cc.asylum:iridium-bean-graph:$version")
     }
 

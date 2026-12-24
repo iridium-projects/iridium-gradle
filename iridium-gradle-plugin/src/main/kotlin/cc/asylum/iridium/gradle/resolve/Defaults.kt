@@ -11,6 +11,14 @@ internal object Defaults {
         return listOf(
             Descriptor(
                 kind = Kind.COMPONENT,
+                coordinates = Coordinates("cc.asylum", "iridium-netty-websocket", version),
+                provides = Slots.WEBSOCKET,
+                processors = emptyList(),
+                mirrorProcessor = false,
+                runtime = true,
+            ),
+            Descriptor(
+                kind = Kind.COMPONENT,
                 coordinates = Coordinates("cc.asylum", "iridium-web-undertow", version),
                 provides = Slots.WEB_SERVER,
                 processors = emptyList(),
