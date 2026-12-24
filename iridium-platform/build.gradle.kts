@@ -27,6 +27,7 @@ dependencies {
         api(libs.iridium.messaging)
         api(libs.iridium.hot.reloading)
         api(libs.iridium.bean.graph)
+        api(libs.iridium.build.validator)
         api(libs.iridium.openapi.generator)
 
         api(libs.iridium.web.undertow)

@@ -54,6 +54,7 @@ iridium-event = { module = "cc.asylum:iridium-event", version.ref = "iridium" }
 iridium-messaging = { module = "cc.asylum:iridium-messaging", version.ref = "iridium" }
 iridium-hot-reloading = { module = "cc.asylum:iridium-hot-reloading", version.ref = "iridium" }
 iridium-bean-graph = { module = "cc.asylum:iridium-bean-graph", version.ref = "iridium" }
+iridium-build-validator = { module = "cc.asylum:iridium-build-validator", version.ref = "iridium" }
 iridium-openapi-generator = { module = "cc.asylum:iridium-openapi-generator", version.ref = "iridium" }
 
 # Iridium components & extensions

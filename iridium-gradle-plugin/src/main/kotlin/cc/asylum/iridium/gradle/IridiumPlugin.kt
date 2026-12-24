@@ -15,6 +15,7 @@ import cc.asylum.iridium.gradle.task.IridiumBeanGraphTask
 import cc.asylum.iridium.gradle.task.IridiumDevTask
 import cc.asylum.iridium.gradle.task.IridiumInfoTask
 import cc.asylum.iridium.gradle.task.IridiumOpenApiGenerateTask
+import cc.asylum.iridium.gradle.task.IridiumValidateTask
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -22,6 +23,7 @@ import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.plugins.JavaApplication
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.application.CreateStartScripts
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
@@ -32,6 +34,7 @@ class IridiumPlugin : Plugin<Project> {
         const val MAIN_CLASS = "cc.asylum.iridium.Main"
         const val DEV_AGENT_CONFIG = "iridiumDevAgent"
         const val BEAN_GRAPH_TOOL_CONFIG = "iridiumBeanGraphTool"
+        const val VALIDATOR_TOOL_CONFIG = "iridiumBuildValidatorTool"
         const val OPENAPI_GEN_TOOL_CONFIG = "iridiumOpenApiGeneratorTool"
     }
 
@@ -53,6 +56,9 @@ class IridiumPlugin : Plugin<Project> {
         val mainSourceSet = javaExt.sourceSets.getByName("main")
         iridium.openApi.outputDir.convention(
             project.layout.buildDirectory.dir("generated/sources/openapi/java/main"),
+        )
+        iridium.validation.reportFile.convention(
+            project.layout.buildDirectory.file("reports/iridium/validation-report.json"),
         )
         iridium.dev.watchDirs.from(
             project.layout.buildDirectory.dir("classes/java/main"),
@@ -78,6 +84,11 @@ class IridiumPlugin : Plugin<Project> {
         }
 
         val beanGraphToolConfig = project.configurations.create(BEAN_GRAPH_TOOL_CONFIG) {
+            isCanBeConsumed = false
+            isCanBeResolved = true
+        }
+
+        val validatorToolConfig = project.configurations.create(VALIDATOR_TOOL_CONFIG) {
             isCanBeConsumed = false
             isCanBeResolved = true
         }
@@ -132,6 +143,29 @@ class IridiumPlugin : Plugin<Project> {
             diagramFormats.convention(listOf("svg", "png"))
         }
 
+        val validateTask = project.tasks.register("iridiumValidate", IridiumValidateTask::class.java) {
+            group = "verification"
+            description = "Validates Iridium configuration values, component slots, and bean graphs at build time."
+            dependsOn(project.tasks.named("classes"))
+
+            val toolchains = project.extensions.getByType(JavaToolchainService::class.java)
+            javaLauncher.set(toolchains.launcherFor(javaExt.toolchain))
+            projectName.set(project.name)
+            appClasspath.from(mainSourceSet.runtimeClasspath)
+            toolClasspath.from(validatorToolConfig)
+            disabledSlots.set(iridium.components.disabledSlots)
+            profiles.set(iridium.validation.profiles)
+            ignoredConfigKeys.set(iridium.validation.ignoredConfigKeys)
+            properties.set(iridium.validation.properties)
+            includeEnvironment.set(iridium.validation.includeEnvironment)
+            checkConfig.set(iridium.validation.checkConfig)
+            checkComponents.set(iridium.validation.checkComponents)
+            checkBeans.set(iridium.validation.checkBeans)
+            failOnError.set(iridium.validation.failOnError)
+            failOnWarning.set(iridium.validation.failOnWarning)
+            reportFile.set(iridium.validation.reportFile)
+        }
+
         val openApiGenTask = project.tasks.register("iridiumGenerateOpenApi", IridiumOpenApiGenerateTask::class.java) {
             group = "iridium"
             description = "Generates Iridium API interfaces and models from an OpenAPI specification."
@@ -179,6 +213,12 @@ class IridiumPlugin : Plugin<Project> {
             val selection = wire(project, iridium)
             configureApplicationAndPackaging(project, iridium)
 
+            if (iridium.validation.enabled.get()) {
+                for (taskName in listOf("check", "assemble", "jar", "shadowJar")) {
+                    project.tasks.findByName(taskName)?.dependsOn(validateTask)
+                }
+            }
+
             infoTask.configure {
                 iridiumComponents.set(
                     selection.components.map { "${it.slot() ?: "-"} -> ${it.coordinates.notation()}" },
@@ -218,6 +258,8 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("testImplementation", platform)
         project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, platform)
         project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, "cc.asylum:iridium-bean-graph:$version")
+        project.dependencies.add(VALIDATOR_TOOL_CONFIG, platform)
+        project.dependencies.add(VALIDATOR_TOOL_CONFIG, "cc.asylum:iridium-build-validator:$version")
 
         // Core framework aggregator (ships all modules in iridium-framework/iridium-bom + Main)
         project.dependencies.add("implementation", "cc.asylum:iridium:$version")
@@ -289,8 +331,9 @@ class IridiumPlugin : Plugin<Project> {
         }
 
         val fatJar = iridium.packaging.fatJar.get()
-        project.tasks.named("jar").configure {
+        project.tasks.named("jar", Jar::class.java).configure {
             enabled = !fatJar
+            exclude("META-INF/iridium/**")
         }
 
         val shadowJar = project.tasks.named("shadowJar", ShadowJar::class.java)
