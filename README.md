@@ -4,21 +4,21 @@ Gradle plugin and the `iridium` aggregator for the framework.
 
 ```kotlin
 plugins {
-    id("cc.asylum.iridium") version "27.0.0"
+    id("io.iridium4j") version "27.0.0"
 }
 ```
 
-The plugin applies `application` and defaults `mainClass` to `cc.asylum.iridium.Main`, so no bootstrap class is needed. Override `mainClass` only if you want a different entry point. Host and port come from `iridium.server.host` and `iridium.server.port` in `application.yml` (defaults `0.0.0.0` and `8080`).
+The plugin applies `application` and defaults `mainClass` to `io.iridium4j.Main`, so no bootstrap class is needed. Override `mainClass` only if you want a different entry point. Host and port come from `iridium.server.host` and `iridium.server.port` in `application.yml` (defaults `0.0.0.0` and `8080`).
 
 Compile-time wiring. Components fill framework slots first, then extensions are applied. Nothing is selected at runtime.
 
 ## Components
 
-Pluggable implementations the framework needs (web server, JSON, …). Apply `iridium.component` in a normal Java project:
+Pluggable implementations the framework needs (web server, JSON, …). Apply `io.iridium4j.component` in a normal Java project:
 
 ```kotlin
 plugins {
-    id("iridium.component")
+    id("io.iridium4j.component")
 }
 
 iridiumComponent {
@@ -32,17 +32,17 @@ Default slots when nothing else is declared: Undertow (`web-server`), Avaje JSON
 
 ```kotlin
 dependencies {
-    implementation("cc.asylum:iridium-web-jetty")
+    implementation("io.iridium4j:iridium-web-jetty")
 }
 ```
 
 ## Extensions
 
-Optional modules (OpenAPI, data, …). Apply `iridium.extension` in a normal Java project. Authors do not write Gradle plugins.
+Optional modules (OpenAPI, data, …). Apply `io.iridium4j.extension` in a normal Java project. Authors do not write Gradle plugins.
 
 ```kotlin
 plugins {
-    id("iridium.extension")
+    id("io.iridium4j.extension")
 }
 
 iridiumExtension {
@@ -54,7 +54,7 @@ That pulls in the Iridium BOM, `iridium-core`, and the annotation processors. Op
 
 ```kotlin
 dependencies {
-    implementation("cc.asylum:iridium-openapi")
+    implementation("io.iridium4j:iridium-openapi")
 }
 ```
 

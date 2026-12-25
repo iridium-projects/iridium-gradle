@@ -7,7 +7,7 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import java.io.File
 
-group = "cc.asylum"
+group = "io.iridium4j"
 version = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.iridium.gradle.get())
 
 tasks.register("pushLocal") {

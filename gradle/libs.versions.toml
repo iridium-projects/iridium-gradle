@@ -38,37 +38,37 @@ netty = "4.2.20.Final"
 
 [libraries]
 # Iridium framework core
-iridium = { module = "cc.asylum:iridium", version.ref = "iridium" }
-iridium-bom = { module = "cc.asylum:iridium-bom", version.ref = "iridium" }
-iridium-platform = { module = "cc.asylum:iridium-platform", version.ref = "iridium-gradle" }
-iridium-catalog = { module = "cc.asylum:iridium-catalog", version.ref = "iridium-gradle" }
-iridium-core = { module = "cc.asylum:iridium-core", version.ref = "iridium" }
-iridium-web = { module = "cc.asylum:iridium-web", version.ref = "iridium" }
-iridium-log = { module = "cc.asylum:iridium-log", version.ref = "iridium" }
-iridium-codegen = { module = "cc.asylum:iridium-codegen", version.ref = "iridium" }
-iridium-config = { module = "cc.asylum:iridium-config", version.ref = "iridium" }
-iridium-validation = { module = "cc.asylum:iridium-validation", version.ref = "iridium" }
-iridium-serialization = { module = "cc.asylum:iridium-serialization", version.ref = "iridium" }
-iridium-ws = { module = "cc.asylum:iridium-ws", version.ref = "iridium" }
-iridium-event = { module = "cc.asylum:iridium-event", version.ref = "iridium" }
-iridium-messaging = { module = "cc.asylum:iridium-messaging", version.ref = "iridium" }
-iridium-hot-reloading = { module = "cc.asylum:iridium-hot-reloading", version.ref = "iridium" }
-iridium-bean-graph = { module = "cc.asylum:iridium-bean-graph", version.ref = "iridium" }
-iridium-build-validator = { module = "cc.asylum:iridium-build-validator", version.ref = "iridium" }
-iridium-openapi-generator = { module = "cc.asylum:iridium-openapi-generator", version.ref = "iridium" }
+iridium = { module = "io.iridium4j:iridium", version.ref = "iridium" }
+iridium-bom = { module = "io.iridium4j:iridium-bom", version.ref = "iridium" }
+iridium-platform = { module = "io.iridium4j:iridium-platform", version.ref = "iridium-gradle" }
+iridium-catalog = { module = "io.iridium4j:iridium-catalog", version.ref = "iridium-gradle" }
+iridium-core = { module = "io.iridium4j:iridium-core", version.ref = "iridium" }
+iridium-web = { module = "io.iridium4j:iridium-web", version.ref = "iridium" }
+iridium-log = { module = "io.iridium4j:iridium-log", version.ref = "iridium" }
+iridium-codegen = { module = "io.iridium4j:iridium-codegen", version.ref = "iridium" }
+iridium-config = { module = "io.iridium4j:iridium-config", version.ref = "iridium" }
+iridium-validation = { module = "io.iridium4j:iridium-validation", version.ref = "iridium" }
+iridium-serialization = { module = "io.iridium4j:iridium-serialization", version.ref = "iridium" }
+iridium-ws = { module = "io.iridium4j:iridium-ws", version.ref = "iridium" }
+iridium-event = { module = "io.iridium4j:iridium-event", version.ref = "iridium" }
+iridium-messaging = { module = "io.iridium4j:iridium-messaging", version.ref = "iridium" }
+iridium-hot-reloading = { module = "io.iridium4j:iridium-hot-reloading", version.ref = "iridium" }
+iridium-bean-graph = { module = "io.iridium4j:iridium-bean-graph", version.ref = "iridium" }
+iridium-build-validator = { module = "io.iridium4j:iridium-build-validator", version.ref = "iridium" }
+iridium-openapi-generator = { module = "io.iridium4j:iridium-openapi-generator", version.ref = "iridium" }
 
 # Iridium components & extensions
-iridium-web-undertow = { module = "cc.asylum:iridium-web-undertow", version.ref = "iridium-web-undertow" }
-iridium-json-avaje = { module = "cc.asylum:iridium-json-avaje", version.ref = "iridium-json-avaje" }
-iridium-xml-jackson = { module = "cc.asylum:iridium-xml-jackson", version.ref = "iridium-xml-jackson" }
-iridium-xml-stax = { module = "cc.asylum:iridium-xml-stax", version.ref = "iridium-xml-stax" }
-iridium-netty-websocket = { module = "cc.asylum:iridium-netty-websocket", version.ref = "iridium-netty-websocket" }
-iridium-openapi = { module = "cc.asylum:iridium-openapi", version.ref = "iridium-openapi" }
-iridium-actuator = { module = "cc.asylum:iridium-actuator", version.ref = "iridium-actuator" }
-iridium-data-jimmer = { module = "cc.asylum:iridium-data-jimmer", version.ref = "iridium-data-jimmer" }
+iridium-web-undertow = { module = "io.iridium4j:iridium-web-undertow", version.ref = "iridium-web-undertow" }
+iridium-json-avaje = { module = "io.iridium4j:iridium-json-avaje", version.ref = "iridium-json-avaje" }
+iridium-xml-jackson = { module = "io.iridium4j:iridium-xml-jackson", version.ref = "iridium-xml-jackson" }
+iridium-xml-stax = { module = "io.iridium4j:iridium-xml-stax", version.ref = "iridium-xml-stax" }
+iridium-netty-websocket = { module = "io.iridium4j:iridium-netty-websocket", version.ref = "iridium-netty-websocket" }
+iridium-openapi = { module = "io.iridium4j:iridium-openapi", version.ref = "iridium-openapi" }
+iridium-actuator = { module = "io.iridium4j:iridium-actuator", version.ref = "iridium-actuator" }
+iridium-data-jimmer = { module = "io.iridium4j:iridium-data-jimmer", version.ref = "iridium-data-jimmer" }
 
 # Managed third-party libraries
-forgery-jodist = { module = "cc.asylum:forgery-jodist", version.ref = "forgery" }
+forgery-jodist = { module = "io.iridium4j:forgery-jodist", version.ref = "forgery" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 slf4j-jul = { module = "org.slf4j:jul-to-slf4j", version.ref = "slf4j" }
@@ -103,9 +103,9 @@ shadow = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "s
 foojay-resolver = { module = "org.gradle.toolchains:foojay-resolver", version.ref = "foojay" }
 
 [plugins]
-iridium = { id = "cc.asylum.iridium", version.ref = "iridium-gradle" }
-iridium-component = { id = "iridium.component", version.ref = "iridium-gradle" }
-iridium-extension = { id = "iridium.extension", version.ref = "iridium-gradle" }
+iridium = { id = "io.iridium4j", version.ref = "iridium-gradle" }
+iridium-component = { id = "io.iridium4j.component", version.ref = "iridium-gradle" }
+iridium-extension = { id = "io.iridium4j.extension", version.ref = "iridium-gradle" }
 iridium-settings = { id = "iridium.settings", version.ref = "iridium-gradle" }
 iridium-java = { id = "iridium.java", version.ref = "iridium-gradle" }
 iridium-test = { id = "iridium.test", version.ref = "iridium-gradle" }

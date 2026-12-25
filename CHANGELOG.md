@@ -18,6 +18,9 @@ and this project uses **Feature-driven Calendar Versioning** (`YY.RELEASE.PATCH`
 
 ### Changed
 
+- **BREAKING:** Moved all packages and the Maven group from `cc.asylum` to `io.iridium4j` (`cc.asylum.iridium.*` → `io.iridium4j.*`, `cc.asylum.forgery.*` → `io.iridium4j.forgery.*`). Migration: replace `cc.asylum.iridium` with `io.iridium4j` and `cc.asylum` with `io.iridium4j` in imports, dependency coordinates and `META-INF/services` file names.
+- **BREAKING:** Renamed plugin IDs: `cc.asylum.iridium` → `io.iridium4j`, `iridium.component` → `io.iridium4j.component`, `iridium.extension` → `io.iridium4j.extension`. Migration: update the `plugins { }` blocks and version-catalog plugin entries.
+
 ### Deprecated
 
 ### Removed

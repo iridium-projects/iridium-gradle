@@ -4,7 +4,7 @@ plugins {
     `maven-publish`
 }
 
-group = "cc.asylum"
+group = "io.iridium4j"
 val releaseVersion = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.iridium.gradle.get())
 version = releaseVersion
 
@@ -37,11 +37,11 @@ val generateIridiumManifest = tasks.register("generateIridiumManifest") {
     outputs.dir(outputDir)
 
     doLast {
-        val file = outputDir.get().file("cc/asylum/iridium/gradle/IridiumManifest.kt").asFile
+        val file = outputDir.get().file("io/iridium4j/gradle/IridiumManifest.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
             """
-            package cc.asylum.iridium.gradle
+            package io.iridium4j.gradle
 
             internal object IridiumManifest {
                 const val IRIDIUM_VERSION: String = "$iridiumVersion"
@@ -63,16 +63,16 @@ tasks.withType<Test>().configureEach {
 gradlePlugin {
     plugins {
         create("iridium") {
-            id = "cc.asylum.iridium"
-            implementationClass = "cc.asylum.iridium.gradle.IridiumPlugin"
+            id = "io.iridium4j"
+            implementationClass = "io.iridium4j.gradle.IridiumPlugin"
         }
         create("iridiumExtension") {
-            id = "iridium.extension"
-            implementationClass = "cc.asylum.iridium.gradle.author.ExtensionPlugin"
+            id = "io.iridium4j.extension"
+            implementationClass = "io.iridium4j.gradle.author.ExtensionPlugin"
         }
         create("iridiumComponent") {
-            id = "iridium.component"
-            implementationClass = "cc.asylum.iridium.gradle.author.ComponentPlugin"
+            id = "io.iridium4j.component"
+            implementationClass = "io.iridium4j.gradle.author.ComponentPlugin"
         }
     }
 }

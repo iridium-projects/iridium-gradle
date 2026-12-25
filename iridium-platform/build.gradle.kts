@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-group = "cc.asylum"
+group = "io.iridium4j"
 version = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.iridium.gradle.get())
 
 javaPlatform {

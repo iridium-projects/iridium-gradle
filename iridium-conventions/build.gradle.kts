@@ -4,7 +4,7 @@ plugins {
     `maven-publish`
 }
 
-group = "cc.asylum"
+group = "io.iridium4j"
 val releaseVersion = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.iridium.gradle.get())
 version = releaseVersion
 
@@ -43,11 +43,11 @@ val generateConventionVersions = tasks.register("generateConventionVersions") {
     outputs.dir(outputDir)
 
     doLast {
-        val file = outputDir.get().file("cc/asylum/iridium/conventions/ConventionVersions.kt").asFile
+        val file = outputDir.get().file("io/iridium4j/conventions/ConventionVersions.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
             """
-            package cc.asylum.iridium.conventions
+            package io.iridium4j.conventions
 
             internal object ConventionVersions {
                 const val IRIDIUM: String = "$iridiumVersion"
@@ -70,19 +70,19 @@ gradlePlugin {
     plugins {
         create("iridiumSettings") {
             id = "iridium.settings"
-            implementationClass = "cc.asylum.iridium.conventions.IridiumSettingsPlugin"
+            implementationClass = "io.iridium4j.conventions.IridiumSettingsPlugin"
         }
         create("iridiumJava") {
             id = "iridium.java"
-            implementationClass = "cc.asylum.iridium.conventions.IridiumJavaPlugin"
+            implementationClass = "io.iridium4j.conventions.IridiumJavaPlugin"
         }
         create("iridiumTest") {
             id = "iridium.test"
-            implementationClass = "cc.asylum.iridium.conventions.IridiumTestPlugin"
+            implementationClass = "io.iridium4j.conventions.IridiumTestPlugin"
         }
         create("iridiumPublish") {
             id = "iridium.publish"
-            implementationClass = "cc.asylum.iridium.conventions.IridiumPublishPlugin"
+            implementationClass = "io.iridium4j.conventions.IridiumPublishPlugin"
         }
     }
 }
