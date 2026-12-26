@@ -22,10 +22,6 @@ class IridiumJavaPlugin : Plugin<Project> {
             }
         }
 
-        val lombok = "org.projectlombok:lombok:${ConventionVersions.LOMBOK}"
-        project.dependencies.add("compileOnly", lombok)
-        project.dependencies.add("annotationProcessor", lombok)
-        project.dependencies.add("testCompileOnly", lombok)
-        project.dependencies.add("testAnnotationProcessor", lombok)
+        LombokSupport.applyTo(project)
     }
 }

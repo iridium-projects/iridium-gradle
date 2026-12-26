@@ -33,6 +33,13 @@ class IridiumSettingsPlugin : Plugin<Settings> {
                 }
             }
         }
+
+        settings.gradle.lifecycle.beforeProject {
+            val project = this
+            pluginManager.withPlugin("java") {
+                LombokSupport.applyTo(project)
+            }
+        }
     }
 
     private fun isLocalEnabled(settings: Settings): Boolean {

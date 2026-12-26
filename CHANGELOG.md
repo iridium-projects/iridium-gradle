@@ -15,6 +15,7 @@ and this project uses **Feature-driven Calendar Versioning** (`YY.RELEASE.PATCH`
 ### Added
 
 - Initial `27.0.0` baseline and Feature-driven Calendar Versioning (`YY.RELEASE.PATCH`).
+- Automatic Lombok wiring (`compileOnly`, `annotationProcessor`, `testCompileOnly`, `testAnnotationProcessor`) across all Java projects via `iridium.settings` (`iridium-conventions`), `iridium.java`, and deduplicated fallback wiring in `io.iridium4j`, `io.iridium4j.component`, and `io.iridium4j.extension`.
 
 ### Changed
 

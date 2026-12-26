@@ -36,6 +36,7 @@ class IridiumPlugin : Plugin<Project> {
         const val BEAN_GRAPH_TOOL_CONFIG = "iridiumBeanGraphTool"
         const val VALIDATOR_TOOL_CONFIG = "iridiumBuildValidatorTool"
         const val OPENAPI_GEN_TOOL_CONFIG = "iridiumOpenApiGeneratorTool"
+        const val LOMBOK = "org.projectlombok:lombok"
     }
 
     override fun apply(project: Project) {
@@ -256,6 +257,7 @@ class IridiumPlugin : Plugin<Project> {
         project.dependencies.add("implementation", platform)
         project.dependencies.add("annotationProcessor", platform)
         project.dependencies.add("testImplementation", platform)
+        project.dependencies.add("testAnnotationProcessor", platform)
         project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, platform)
         project.dependencies.add(BEAN_GRAPH_TOOL_CONFIG, "io.iridium4j:iridium-bean-graph:$version")
         project.dependencies.add(VALIDATOR_TOOL_CONFIG, platform)
@@ -263,6 +265,12 @@ class IridiumPlugin : Plugin<Project> {
 
         // Core framework aggregator (ships all modules in iridium-framework/iridium-bom + Main)
         project.dependencies.add("implementation", "io.iridium4j:iridium:$version")
+
+        // Compile-time Lombok support (no-op when already provided by iridium.settings or user)
+        Contributions.add(project, "compileOnly", LOMBOK)
+        Contributions.add(project, "annotationProcessor", LOMBOK)
+        Contributions.add(project, "testCompileOnly", LOMBOK)
+        Contributions.add(project, "testAnnotationProcessor", LOMBOK)
 
         // Compile-time codegen & framework annotation processors
         project.dependencies.add("compileOnly", "io.iridium4j:iridium-codegen:$version")

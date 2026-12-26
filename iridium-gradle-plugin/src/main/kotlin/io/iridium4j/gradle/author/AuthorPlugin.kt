@@ -1,6 +1,7 @@
 package io.iridium4j.gradle.author
 
 import io.iridium4j.gradle.IridiumVersions
+import io.iridium4j.gradle.dependency.Contributions
 import io.iridium4j.gradle.model.Kind
 import io.iridium4j.gradle.model.Slots
 import org.gradle.api.Plugin
@@ -10,6 +11,10 @@ import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 
 abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
+
+    private companion object {
+        const val LOMBOK = "org.projectlombok:lombok"
+    }
 
     override fun apply(project: Project) {
         project.pluginManager.apply("java-library")
@@ -60,6 +65,7 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         project.dependencies.add("api", platform)
         project.dependencies.add("annotationProcessor", platform)
         project.dependencies.add("testImplementation", platform)
+        project.dependencies.add("testAnnotationProcessor", platform)
 
         val frameworkModules = frameworkModules(spec)
         project.dependencies.add("api", "io.iridium4j:iridium-core")
@@ -69,6 +75,11 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         for (module in frameworkModules) {
             project.dependencies.add("api", module)
         }
+
+        Contributions.add(project, "compileOnly", LOMBOK)
+        Contributions.add(project, "annotationProcessor", LOMBOK)
+        Contributions.add(project, "testCompileOnly", LOMBOK)
+        Contributions.add(project, "testAnnotationProcessor", LOMBOK)
 
         project.dependencies.add("compileOnly", "io.iridium4j:iridium-codegen")
         project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-codegen")

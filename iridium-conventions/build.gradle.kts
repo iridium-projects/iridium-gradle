@@ -21,6 +21,9 @@ repositories {
 
 dependencies {
     implementation(libs.foojay.resolver)
+    testImplementation(gradleTestKit())
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 val generatedVersionsDir = layout.buildDirectory.dir("generated/sources/iridiumVersions/kotlin")
@@ -64,6 +67,10 @@ val generateConventionVersions = tasks.register("generateConventionVersions") {
 
 sourceSets.main {
     kotlin.srcDir(generateConventionVersions.map { generatedVersionsDir.get() })
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 gradlePlugin {
