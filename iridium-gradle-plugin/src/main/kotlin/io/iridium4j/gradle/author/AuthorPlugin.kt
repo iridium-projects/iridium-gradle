@@ -34,6 +34,12 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         spec.mirrorProcessor.convention(kind == Kind.EXTENSION)
 
         project.afterEvaluate {
+            val moduleArg = "-Airidium.codegen.module=${project.group}:${project.path}:${project.name}"
+            project.tasks.withType(JavaCompile::class.java).configureEach {
+                if (options.compilerArgs.none { it.startsWith("-Airidium.codegen.module=") }) {
+                    options.compilerArgs.add(moduleArg)
+                }
+            }
             addFramework(project, spec)
         }
 

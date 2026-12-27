@@ -8,6 +8,7 @@ import io.iridium4j.gradle.model.Descriptor
 import io.iridium4j.gradle.model.Kind
 import io.iridium4j.gradle.resolve.Defaults
 import io.iridium4j.gradle.resolve.Discovery
+import io.iridium4j.gradle.resolve.RegistrarCollisionChecker
 import io.iridium4j.gradle.resolve.Resolver
 import io.iridium4j.gradle.resolve.Selection
 import io.iridium4j.gradle.resolve.Wiring
@@ -186,6 +187,13 @@ class IridiumPlugin : Plugin<Project> {
         }
 
         project.afterEvaluate {
+            val moduleArg = "-Airidium.codegen.module=${project.group}:${project.path}:${project.name}"
+            project.tasks.withType(JavaCompile::class.java).configureEach {
+                if (options.compilerArgs.none { it.startsWith("-Airidium.codegen.module=") }) {
+                    options.compilerArgs.add(moduleArg)
+                }
+            }
+
             addDslDeclaredDependencies(project, iridium)
             addFrameworkCore(project, iridium)
 
@@ -386,6 +394,11 @@ class IridiumPlugin : Plugin<Project> {
             exclude("META-INF/iridium/**")
         }
 
+        val mainSourceSet = project.extensions.getByType(JavaPluginExtension::class.java)
+            .sourceSets
+            .getByName("main")
+        val shadowScanClasspath = project.files(mainSourceSet.output.classesDirs, mainSourceSet.runtimeClasspath)
+
         val shadowJar = project.tasks.named("shadowJar", ShadowJar::class.java)
         shadowJar.configure {
             enabled = fatJar
@@ -396,6 +409,9 @@ class IridiumPlugin : Plugin<Project> {
             }
             mergeServiceFiles()
             exclude("META-INF/iridium/**")
+            doFirst {
+                RegistrarCollisionChecker.verifyNoCollisions(shadowScanClasspath.files)
+            }
         }
 
         if (fatJar) {

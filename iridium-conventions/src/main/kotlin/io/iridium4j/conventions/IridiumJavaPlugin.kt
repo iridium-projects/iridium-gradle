@@ -22,6 +22,15 @@ class IridiumJavaPlugin : Plugin<Project> {
             }
         }
 
+        project.afterEvaluate {
+            val moduleArg = "-Airidium.codegen.module=${project.group}:${project.path}:${project.name}"
+            project.tasks.withType(JavaCompile::class.java).configureEach {
+                if (options.compilerArgs.none { it.startsWith("-Airidium.codegen.module=") }) {
+                    options.compilerArgs.add(moduleArg)
+                }
+            }
+        }
+
         LombokSupport.applyTo(project)
     }
 }

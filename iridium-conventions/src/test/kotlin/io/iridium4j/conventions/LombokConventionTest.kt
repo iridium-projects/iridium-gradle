@@ -1,5 +1,7 @@
 package io.iridium4j.conventions
 
+import org.gradle.api.internal.project.ProjectInternal
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.testfixtures.ProjectBuilder
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -62,6 +64,32 @@ class LombokConventionTest {
         }
         assertEquals(1, testMatches.size)
         assertEquals(ConventionVersions.LOMBOK, testMatches.single().version)
+    }
+
+    @Test
+    fun iridiumJavaPluginAddsStableCodegenModuleOptionWithoutOverridingCustomValue() {
+        val project = ProjectBuilder.builder().withName("billing-api").build() as ProjectInternal
+        project.group = "com.acme"
+        project.pluginManager.apply("iridium.java")
+        project.evaluate()
+
+        val compileJava = project.tasks.named("compileJava", JavaCompile::class.java).get()
+        assertTrue(
+            "-Airidium.codegen.module=com.acme:::billing-api" in compileJava.options.compilerArgs,
+            "Expected stable codegen module arg, got: ${compileJava.options.compilerArgs}",
+        )
+
+        val customProject = ProjectBuilder.builder().withName("custom-api").build() as ProjectInternal
+        customProject.group = "com.acme"
+        customProject.pluginManager.apply("iridium.java")
+        customProject.tasks.withType(JavaCompile::class.java).configureEach {
+            options.compilerArgs.add("-Airidium.codegen.module=explicit-id")
+        }
+        customProject.evaluate()
+
+        val customArgs = customProject.tasks.named("compileJava", JavaCompile::class.java).get()
+            .options.compilerArgs.filter { it.startsWith("-Airidium.codegen.module=") }
+        assertEquals(listOf("-Airidium.codegen.module=explicit-id"), customArgs)
     }
 
     @Test
