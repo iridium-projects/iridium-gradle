@@ -4,8 +4,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.tasks.testing.Test
-import org.gradle.kotlin.dsl.dependencies
-import org.gradle.kotlin.dsl.withType
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
 import org.gradle.testing.jacoco.tasks.JacocoReport
@@ -23,17 +21,15 @@ class IridiumTestPlugin : Plugin<Project> {
             project.extensions.getByType(JacocoPluginExtension::class.java).toolVersion =
                 ConventionVersions.JACOCO
 
-            project.dependencies {
-                add("testImplementation", "org.junit.jupiter:junit-jupiter:${ConventionVersions.JUNIT}")
-                add("testImplementation", "org.mockito:mockito-core:${ConventionVersions.MOCKITO}")
-                add("testImplementation", "org.mockito:mockito-junit-jupiter:${ConventionVersions.MOCKITO}")
-                add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
-            }
+            project.dependencies.add("testImplementation", "org.junit.jupiter:junit-jupiter:${ConventionVersions.JUNIT}")
+            project.dependencies.add("testImplementation", "org.mockito:mockito-core:${ConventionVersions.MOCKITO}")
+            project.dependencies.add("testImplementation", "org.mockito:mockito-junit-jupiter:${ConventionVersions.MOCKITO}")
+            project.dependencies.add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
 
-            project.tasks.withType<Test>().configureEach {
+            project.tasks.withType(Test::class.java).configureEach {
                 useJUnitPlatform()
             }
-            project.tasks.withType<JacocoReport>().configureEach {
+            project.tasks.withType(JacocoReport::class.java).configureEach {
                 reports.xml.required.set(true)
             }
         }

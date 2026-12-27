@@ -12,6 +12,7 @@ javaPlatform {
 
 dependencies {
     api(platform(libs.iridium.bom))
+    api(platform(libs.jackson.bom))
 
     constraints {
         api(libs.iridium)
@@ -44,6 +45,9 @@ dependencies {
         api(libs.lombok)
         api(libs.slf4j.api)
         api(libs.slf4j.jul)
+        api(libs.log4j.api)
+        api(libs.log4j.core)
+        api(libs.log4j.slf4j2.impl)
         api(libs.snakeyaml)
         api(libs.undertow.core)
         api(libs.avaje.jsonb)
