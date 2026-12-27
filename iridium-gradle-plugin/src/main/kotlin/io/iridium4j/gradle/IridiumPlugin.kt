@@ -389,7 +389,10 @@ class IridiumPlugin : Plugin<Project> {
         shadowJar.configure {
             enabled = fatJar
             archiveClassifier.set("")
-            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            filesMatching("META-INF/services/**") {
+                duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            }
             mergeServiceFiles()
             exclude("META-INF/iridium/**")
         }

@@ -33,6 +33,7 @@ repositories {
 
 dependencies {
     implementation(libs.shadow)
+    testImplementation(gradleTestKit())
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
