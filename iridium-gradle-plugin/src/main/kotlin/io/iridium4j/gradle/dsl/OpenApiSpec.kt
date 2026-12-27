@@ -2,6 +2,7 @@ package io.iridium4j.gradle.dsl
 
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 
 abstract class OpenApiSpec {
@@ -18,6 +19,8 @@ abstract class OpenApiSpec {
     abstract val validation: Property<Boolean>
     abstract val openApiAnnotations: Property<Boolean>
     abstract val blocking: Property<Boolean>
+    abstract val allowedRemoteHosts: ListProperty<String>
+    abstract val downloadTimeoutSeconds: Property<Int>
 
     init {
         mode.convention("server")
@@ -27,5 +30,7 @@ abstract class OpenApiSpec {
         validation.convention(true)
         openApiAnnotations.convention(false)
         blocking.convention(false)
+        allowedRemoteHosts.convention(emptyList())
+        downloadTimeoutSeconds.convention(15)
     }
 }

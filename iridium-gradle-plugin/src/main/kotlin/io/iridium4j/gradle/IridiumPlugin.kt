@@ -184,6 +184,8 @@ class IridiumPlugin : Plugin<Project> {
             validation.set(iridium.openApi.validation)
             openApiAnnotations.set(iridium.openApi.openApiAnnotations)
             blocking.set(iridium.openApi.blocking)
+            allowedRemoteHosts.set(iridium.openApi.allowedRemoteHosts)
+            downloadTimeoutSeconds.set(iridium.openApi.downloadTimeoutSeconds)
         }
 
         project.afterEvaluate {
