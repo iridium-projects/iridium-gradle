@@ -12,6 +12,7 @@ abstract class DevSpec {
     abstract val port: Property<Int>
     abstract val host: Property<String>
     abstract val debug: Property<Boolean>
+    abstract val debugHost: Property<String>
     abstract val debugPort: Property<Int>
     abstract val jvmArgs: ListProperty<String>
     abstract val args: ListProperty<String>
@@ -20,6 +21,7 @@ abstract class DevSpec {
         hotReload.convention(true)
         restartOnSchemaChange.convention(true)
         debug.convention(false)
+        debugHost.convention("127.0.0.1")
         debugPort.convention(5005)
         jvmArgs.convention(emptyList())
         args.convention(emptyList())

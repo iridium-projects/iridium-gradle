@@ -111,6 +111,7 @@ class IridiumPlugin : Plugin<Project> {
             host.set(iridium.dev.host)
             port.set(iridium.dev.port)
             debug.set(iridium.dev.debug)
+            debugHost.set(iridium.dev.debugHost)
             debugPort.set(iridium.dev.debugPort)
             jvmArgs.set(iridium.dev.jvmArgs)
             appArgs.set(iridium.dev.args)

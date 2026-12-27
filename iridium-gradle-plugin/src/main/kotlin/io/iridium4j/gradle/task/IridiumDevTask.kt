@@ -59,6 +59,9 @@ abstract class IridiumDevTask : DefaultTask() {
     abstract val debug: Property<Boolean>
 
     @get:Input
+    abstract val debugHost: Property<String>
+
+    @get:Input
     abstract val debugPort: Property<Int>
 
     @get:Input
@@ -72,6 +75,10 @@ abstract class IridiumDevTask : DefaultTask() {
 
     @get:Inject
     abstract val execOperations: ExecOperations
+
+    init {
+        debugHost.convention("127.0.0.1")
+    }
 
     @TaskAction
     fun runDev() {
@@ -117,7 +124,7 @@ abstract class IridiumDevTask : DefaultTask() {
         )
     }
 
-    private fun buildCommand(javaExecutable: String, vendor: String): List<String> {
+    internal fun buildCommand(javaExecutable: String, vendor: String): List<String> {
         val command = ArrayList<String>()
         command += javaExecutable
 
@@ -152,8 +159,9 @@ abstract class IridiumDevTask : DefaultTask() {
         }
 
         if (debug.get()) {
+            val formattedHost = formatDebugHost(debugHost.get())
             val dp = debugPort.get()
-            command += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:$dp"
+            command += "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=$formattedHost:$dp"
         }
 
         command += jvmArgs.get()
@@ -163,5 +171,24 @@ abstract class IridiumDevTask : DefaultTask() {
         command += appArgs.get()
 
         return command
+    }
+
+    private fun formatDebugHost(rawHost: String): String {
+        if (rawHost.isEmpty() || rawHost.any { it.isWhitespace() || it == ',' || it.isISOControl() }) {
+            throw GradleException(
+                "Invalid iridium.dev.debugHost '$rawHost': must not be empty or contain whitespace or commas",
+            )
+        }
+        val startsBracket = rawHost.startsWith('[')
+        val endsBracket = rawHost.endsWith(']')
+        if (startsBracket != endsBracket) {
+            throw GradleException(
+                "Invalid iridium.dev.debugHost '$rawHost': unmatched brackets in IPv6 literal",
+            )
+        }
+        if (rawHost.contains(':') && !startsBracket) {
+            return "[$rawHost]"
+        }
+        return rawHost
     }
 }
