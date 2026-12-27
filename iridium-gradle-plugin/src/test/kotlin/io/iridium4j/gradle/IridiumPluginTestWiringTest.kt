@@ -13,6 +13,8 @@ class IridiumPluginTestWiringTest {
     @Test
     fun wiresIridiumTestAndLauncherByDefaultWithoutMirroringProcessors() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         project.evaluate()
 
@@ -34,6 +36,8 @@ class IridiumPluginTestWiringTest {
     @Test
     fun disablingTestOmitsIridiumTest() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         val ext = project.extensions.getByType(IridiumExtension::class.java)
         ext.test {
@@ -48,6 +52,8 @@ class IridiumPluginTestWiringTest {
     @Test
     fun enablingMirrorProcessorsAddsFrameworkProcessorsExcludingBeanGraph() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         val ext = project.extensions.getByType(IridiumExtension::class.java)
         ext.test {

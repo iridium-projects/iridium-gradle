@@ -1,6 +1,7 @@
 package io.iridium4j.conventions
 
 import org.gradle.api.Plugin
+import org.gradle.api.artifacts.dsl.RepositoryHandler
 import org.gradle.api.initialization.Settings
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
@@ -12,18 +13,13 @@ class IridiumSettingsPlugin : Plugin<Settings> {
         }
 
         val useLocal = isLocalEnabled(settings)
+        val extraGroups = extraLocalGroups(settings)
         val catalogVersion = settings.providers.gradleProperty("iridium.catalog.version")
             .orElse(ConventionVersions.IRIDIUM_GRADLE)
             .get()
 
         settings.dependencyResolutionManagement {
-            repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-            repositories {
-                if (useLocal) {
-                    mavenLocal()
-                }
-                mavenCentral()
-            }
+            repositoriesMode.convention(RepositoriesMode.PREFER_SETTINGS)
 
             versionCatalogs {
                 if (findByName("iridiumLibs") == null) {
@@ -34,12 +30,47 @@ class IridiumSettingsPlugin : Plugin<Settings> {
             }
         }
 
+        settings.gradle.settingsEvaluated {
+            val repos = dependencyResolutionManagement.repositories
+            if (repos.isEmpty()) {
+                if (useLocal) {
+                    addScopedMavenLocal(repos, extraGroups)
+                }
+                repos.mavenCentral()
+            } else if (useLocal && repos.names.none { it.startsWith("MavenLocal") }) {
+                addScopedMavenLocal(repos, extraGroups)
+            }
+        }
+
         settings.gradle.lifecycle.beforeProject {
             val project = this
             pluginManager.withPlugin("java") {
                 LombokSupport.applyTo(project)
             }
         }
+    }
+
+    private fun addScopedMavenLocal(
+        repoHandler: RepositoryHandler,
+        extraGroups: List<String>,
+    ) {
+        repoHandler.mavenLocal {
+            mavenContent {
+                includeGroupAndSubgroups("io.iridium4j")
+                includeGroupAndSubgroups("iridium")
+                for (group in extraGroups) {
+                    includeGroupAndSubgroups(group)
+                }
+            }
+        }
+    }
+
+    private fun extraLocalGroups(settings: Settings): List<String> {
+        return settings.providers.gradleProperty("iridium.local.groups").orNull
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            .orEmpty()
     }
 
     private fun isLocalEnabled(settings: Settings): Boolean {

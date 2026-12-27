@@ -19,6 +19,8 @@ class IridiumPluginLombokTest {
     @Test
     fun appPluginWiresLombokAndTestAnnotationProcessorPlatform() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         project.evaluate()
 
@@ -46,6 +48,8 @@ class IridiumPluginLombokTest {
     @Test
     fun predeclaredLombokIsNotDuplicated() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         for (configName in expectedConfigs) {
             project.dependencies.add(configName, "org.projectlombok:lombok:1.18.48")

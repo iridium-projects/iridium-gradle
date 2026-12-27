@@ -67,11 +67,6 @@ class IridiumPlugin : Plugin<Project> {
             project.layout.buildDirectory.dir("resources/main"),
         )
 
-        if (project.repositories.isEmpty()) {
-            project.repositories.mavenLocal()
-            project.repositories.mavenCentral()
-        }
-
         project.tasks.withType(JavaCompile::class.java).configureEach {
             options.encoding = "UTF-8"
             if ("-parameters" !in options.compilerArgs) {

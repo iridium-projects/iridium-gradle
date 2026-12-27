@@ -14,6 +14,8 @@ class IridiumPluginValidationTest {
     @Test
     fun validatorIsIsolatedFromRuntimeAndWiredWhenEnabled() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         project.evaluate()
 
@@ -44,6 +46,8 @@ class IridiumPluginValidationTest {
     @Test
     fun disablingValidationDetachesTaskDependencies() {
         val project = ProjectBuilder.builder().build() as ProjectInternal
+        project.repositories.mavenLocal()
+        project.repositories.mavenCentral()
         project.pluginManager.apply("io.iridium4j")
         val ext = project.extensions.getByType(IridiumExtension::class.java)
         ext.validation {
