@@ -11,7 +11,7 @@ internal object Defaults {
         return listOf(
             Descriptor(
                 kind = Kind.COMPONENT,
-                coordinates = Coordinates("io.iridium4j", "iridium-netty-websocket", version),
+                coordinates = Coordinates("io.iridium4j", "iridium-websocket-netty", version),
                 provides = Slots.WEBSOCKET,
                 processors = emptyList(),
                 mirrorProcessor = false,

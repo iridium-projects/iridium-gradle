@@ -8,7 +8,7 @@ import org.gradle.api.Project
 
 internal object Wiring {
 
-  fun apply(project: Project, selection: Selection) {
+  fun apply(project: Project, selection: Selection, mirrorTestProcessors: Boolean = false) {
     val declared = Declared.modules(project)
     for (descriptor in selection.all()) {
       val module = declared.firstOrNull { it.matches(descriptor.coordinates) }
@@ -16,16 +16,21 @@ internal object Wiring {
         Contributions.add(project, "implementation", descriptor.coordinates.notation())
       }
 
-      wireProcessors(project, descriptor, module)
+      wireProcessors(project, descriptor, module, mirrorTestProcessors)
     }
 
     for (descriptor in selection.modules) {
       val module = declared.firstOrNull { it.matches(descriptor.coordinates) }
-      wireProcessors(project, descriptor, module)
+      wireProcessors(project, descriptor, module, mirrorTestProcessors)
     }
   }
 
-  private fun wireProcessors(project: Project, descriptor: Descriptor, module: ModuleRef?) {
+  private fun wireProcessors(
+    project: Project,
+    descriptor: Descriptor,
+    module: ModuleRef?,
+    mirrorTestProcessors: Boolean,
+  ) {
     if (descriptor.mirrorProcessor) {
       val source = module ?: ModuleRef(
         descriptor.coordinates.group,
@@ -34,10 +39,16 @@ internal object Wiring {
         null,
       )
       Contributions.mirror(project, source, "annotationProcessor")
+      if (mirrorTestProcessors) {
+        Contributions.mirror(project, source, "testAnnotationProcessor")
+      }
     }
 
     for (processor in descriptor.processors) {
       Contributions.add(project, "annotationProcessor", processor)
+      if (mirrorTestProcessors) {
+        Contributions.add(project, "testAnnotationProcessor", processor)
+      }
     }
   }
 }

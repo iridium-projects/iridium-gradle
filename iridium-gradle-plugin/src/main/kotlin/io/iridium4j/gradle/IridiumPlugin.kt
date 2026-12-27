@@ -25,6 +25,7 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.application.CreateStartScripts
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
 
@@ -213,6 +214,7 @@ class IridiumPlugin : Plugin<Project> {
 
             val selection = wire(project, iridium)
             configureApplicationAndPackaging(project, iridium)
+            configureTesting(project, iridium)
 
             if (iridium.validation.enabled.get()) {
                 for (taskName in listOf("check", "assemble", "jar", "shadowJar")) {
@@ -311,9 +313,53 @@ class IridiumPlugin : Plugin<Project> {
             disabledSlots = iridium.components.disabledSlots.get(),
             disabledExtensions = iridium.extensionSpec.disabled.get(),
         )
-        Wiring.apply(project, selection)
+        Wiring.apply(project, selection, mirrorTestProcessors = iridium.test.mirrorProcessors.get())
 
         return selection
+    }
+
+    private fun configureTesting(project: Project, iridium: IridiumExtension) {
+        val version = iridium.version.get()
+
+        if (iridium.test.useJUnitPlatform.get()) {
+            project.tasks.withType(Test::class.java).configureEach {
+                useJUnitPlatform()
+            }
+        }
+
+        if (iridium.test.enabled.get()) {
+            Contributions.add(project, "testImplementation", "io.iridium4j:iridium-test:$version")
+            Contributions.add(project, "testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
+        }
+
+        if (iridium.test.mirrorProcessors.get()) {
+            Contributions.add(project, "testCompileOnly", "io.iridium4j:iridium-codegen:$version")
+            val testProcessors = listOf(
+                "io.iridium4j:iridium-codegen:$version",
+                "io.iridium4j:iridium-core:$version",
+                "io.iridium4j:iridium-event:$version",
+                "io.iridium4j:iridium-web:$version",
+                "io.iridium4j:iridium-config:$version",
+                "io.iridium4j:iridium-validation:$version",
+                "io.iridium4j:iridium-serialization:$version",
+            )
+            for (processor in testProcessors) {
+                Contributions.add(project, "testAnnotationProcessor", processor)
+            }
+        }
+
+        val hasIridiumTestProcessor = iridium.test.mirrorProcessors.get() ||
+            project.configurations.findByName("testAnnotationProcessor")
+                ?.dependencies
+                ?.any { it.group == "io.iridium4j" && it.name != "iridium-platform" } == true
+        if (hasIridiumTestProcessor) {
+            project.tasks.named("compileTestJava", JavaCompile::class.java).configure {
+                val scopeArg = "-Airidium.codegen.scope=test"
+                if (scopeArg !in options.compilerArgs) {
+                    options.compilerArgs.add(scopeArg)
+                }
+            }
+        }
     }
 
     private fun parseExtensionDescriptor(notation: String, defaultVersion: String): Descriptor {

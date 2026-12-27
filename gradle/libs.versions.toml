@@ -5,7 +5,7 @@ iridium-web-undertow = "27.0.0"
 iridium-json-avaje = "27.0.0"
 iridium-xml-jackson = "27.0.0"
 iridium-xml-stax = "27.0.0"
-iridium-netty-websocket = "27.0.0"
+iridium-websocket-netty = "27.0.0"
 iridium-openapi = "27.0.0"
 iridium-actuator = "27.0.0"
 iridium-data-jimmer = "27.0.0"
@@ -52,6 +52,7 @@ iridium-serialization = { module = "io.iridium4j:iridium-serialization", version
 iridium-ws = { module = "io.iridium4j:iridium-ws", version.ref = "iridium" }
 iridium-event = { module = "io.iridium4j:iridium-event", version.ref = "iridium" }
 iridium-messaging = { module = "io.iridium4j:iridium-messaging", version.ref = "iridium" }
+iridium-test = { module = "io.iridium4j:iridium-test", version.ref = "iridium" }
 iridium-hot-reloading = { module = "io.iridium4j:iridium-hot-reloading", version.ref = "iridium" }
 iridium-bean-graph = { module = "io.iridium4j:iridium-bean-graph", version.ref = "iridium" }
 iridium-build-validator = { module = "io.iridium4j:iridium-build-validator", version.ref = "iridium" }
@@ -62,7 +63,7 @@ iridium-web-undertow = { module = "io.iridium4j:iridium-web-undertow", version.r
 iridium-json-avaje = { module = "io.iridium4j:iridium-json-avaje", version.ref = "iridium-json-avaje" }
 iridium-xml-jackson = { module = "io.iridium4j:iridium-xml-jackson", version.ref = "iridium-xml-jackson" }
 iridium-xml-stax = { module = "io.iridium4j:iridium-xml-stax", version.ref = "iridium-xml-stax" }
-iridium-netty-websocket = { module = "io.iridium4j:iridium-netty-websocket", version.ref = "iridium-netty-websocket" }
+iridium-websocket-netty = { module = "io.iridium4j:iridium-websocket-netty", version.ref = "iridium-websocket-netty" }
 iridium-openapi = { module = "io.iridium4j:iridium-openapi", version.ref = "iridium-openapi" }
 iridium-actuator = { module = "io.iridium4j:iridium-actuator", version.ref = "iridium-actuator" }
 iridium-data-jimmer = { module = "io.iridium4j:iridium-data-jimmer", version.ref = "iridium-data-jimmer" }

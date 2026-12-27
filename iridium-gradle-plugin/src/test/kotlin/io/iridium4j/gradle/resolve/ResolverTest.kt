@@ -146,16 +146,16 @@ class ResolverTest {
 
     @Test
     fun declaredWebsocketComponentIsSelectedAlongsideDefaults() {
-        val ws = websocket("iridium-netty-websocket")
+        val ws = websocket("iridium-websocket-netty")
         val selection = Resolver.resolve(
             discovered = listOf(webModule(), serializationModule(), ws),
-            declared = listOf(ModuleRef("io.iridium4j", "iridium-netty-websocket", "0.0.1", null)),
+            declared = listOf(ModuleRef("io.iridium4j", "iridium-websocket-netty", "0.0.1", null)),
             defaultComponents = defaults(),
         )
 
         assertEquals(
             listOf(
-                "io.iridium4j:iridium-netty-websocket:0.0.1",
+                "io.iridium4j:iridium-websocket-netty:0.0.1",
                 "io.iridium4j:iridium-web-undertow:0.0.1",
                 "io.iridium4j:iridium-json-avaje:0.0.1",
                 "io.iridium4j:iridium-xml-jackson:0.0.1",
@@ -166,10 +166,10 @@ class ResolverTest {
 
     @Test
     fun twoDeclaredWebsocketProvidersFail() {
-        val netty = websocket("iridium-netty-websocket")
+        val netty = websocket("iridium-websocket-netty")
         val other = websocket("iridium-other-websocket")
         val declared = listOf(
-            ModuleRef("io.iridium4j", "iridium-netty-websocket", "0.0.1", null),
+            ModuleRef("io.iridium4j", "iridium-websocket-netty", "0.0.1", null),
             ModuleRef("io.iridium4j", "iridium-other-websocket", "0.0.1", null),
         )
 
@@ -232,7 +232,7 @@ class ResolverTest {
         )
         assertEquals(
             listOf(
-                "io.iridium4j:iridium-netty-websocket:0.0.1",
+                "io.iridium4j:iridium-websocket-netty:0.0.1",
                 "io.iridium4j:iridium-web-undertow:0.0.1",
                 "io.iridium4j:iridium-json-avaje:0.0.1",
                 "io.iridium4j:iridium-xml-jackson:0.0.1",
@@ -291,7 +291,7 @@ class ResolverTest {
             defaultComponents = Defaults.components("0.0.1"),
         )
         assertEquals(
-            listOf("io.iridium4j:iridium-netty-websocket:0.0.1"),
+            listOf("io.iridium4j:iridium-websocket-netty:0.0.1"),
             selection.components.map { it.coordinates.notation() },
         )
     }
