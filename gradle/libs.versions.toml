@@ -53,6 +53,7 @@ iridium-serialization = { module = "io.iridium4j:iridium-serialization", version
 iridium-ws = { module = "io.iridium4j:iridium-ws", version.ref = "iridium" }
 iridium-event = { module = "io.iridium4j:iridium-event", version.ref = "iridium" }
 iridium-messaging = { module = "io.iridium4j:iridium-messaging", version.ref = "iridium" }
+iridium-security = { module = "io.iridium4j:iridium-security", version.ref = "iridium" }
 iridium-test = { module = "io.iridium4j:iridium-test", version.ref = "iridium" }
 iridium-hot-reloading = { module = "io.iridium4j:iridium-hot-reloading", version.ref = "iridium" }
 iridium-bean-graph = { module = "io.iridium4j:iridium-bean-graph", version.ref = "iridium" }

@@ -26,6 +26,7 @@ dependencies {
         api(libs.iridium.ws)
         api(libs.iridium.event)
         api(libs.iridium.messaging)
+        api(libs.iridium.security)
         api(libs.iridium.test)
         api(libs.iridium.hot.reloading)
         api(libs.iridium.bean.graph)
