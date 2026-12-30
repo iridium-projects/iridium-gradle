@@ -95,6 +95,10 @@ gradlePlugin {
             id = "iridium.java"
             implementationClass = "io.iridium4j.conventions.IridiumJavaPlugin"
         }
+        create("iridiumProcessor") {
+            id = "iridium.processor"
+            implementationClass = "io.iridium4j.conventions.IridiumProcessorPlugin"
+        }
         create("iridiumTest") {
             id = "iridium.test"
             implementationClass = "io.iridium4j.conventions.IridiumTestPlugin"

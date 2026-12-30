@@ -8,6 +8,7 @@ import io.iridium4j.gradle.model.Descriptor
 import io.iridium4j.gradle.model.Kind
 import io.iridium4j.gradle.resolve.Defaults
 import io.iridium4j.gradle.resolve.Discovery
+import io.iridium4j.gradle.resolve.FrameworkProcessors
 import io.iridium4j.gradle.resolve.RegistrarCollisionChecker
 import io.iridium4j.gradle.resolve.Resolver
 import io.iridium4j.gradle.resolve.Selection
@@ -281,14 +282,10 @@ class IridiumPlugin : Plugin<Project> {
         Contributions.add(project, "testAnnotationProcessor", LOMBOK)
 
         // Compile-time codegen & framework annotation processors
-        project.dependencies.add("compileOnly", "io.iridium4j:iridium-codegen:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-codegen:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-core:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-event:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-web:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-config:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-validation:$version")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-serialization:$version")
+        project.dependencies.add("compileOnly", "${FrameworkProcessors.CODEGEN}:$version")
+        for (processor in FrameworkProcessors.coordinates(version)) {
+            project.dependencies.add("annotationProcessor", processor)
+        }
         project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-bean-graph:$version")
     }
 
@@ -339,17 +336,8 @@ class IridiumPlugin : Plugin<Project> {
         }
 
         if (iridium.test.mirrorProcessors.get()) {
-            Contributions.add(project, "testCompileOnly", "io.iridium4j:iridium-codegen:$version")
-            val testProcessors = listOf(
-                "io.iridium4j:iridium-codegen:$version",
-                "io.iridium4j:iridium-core:$version",
-                "io.iridium4j:iridium-event:$version",
-                "io.iridium4j:iridium-web:$version",
-                "io.iridium4j:iridium-config:$version",
-                "io.iridium4j:iridium-validation:$version",
-                "io.iridium4j:iridium-serialization:$version",
-            )
-            for (processor in testProcessors) {
+            Contributions.add(project, "testCompileOnly", "${FrameworkProcessors.CODEGEN}:$version")
+            for (processor in FrameworkProcessors.coordinates(version)) {
                 Contributions.add(project, "testAnnotationProcessor", processor)
             }
         }

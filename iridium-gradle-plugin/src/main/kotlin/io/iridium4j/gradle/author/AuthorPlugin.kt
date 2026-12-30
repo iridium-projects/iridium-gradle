@@ -3,9 +3,10 @@ package io.iridium4j.gradle.author
 import io.iridium4j.gradle.IridiumVersions
 import io.iridium4j.gradle.dependency.Contributions
 import io.iridium4j.gradle.model.Kind
-import io.iridium4j.gradle.model.Slots
+import io.iridium4j.gradle.resolve.FrameworkProcessors
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -79,7 +80,7 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         project.dependencies.add("api", "io.iridium4j:iridium-config")
         project.dependencies.add("api", "io.iridium4j:iridium-log")
         for (module in frameworkModules) {
-            project.dependencies.add("api", module)
+            Contributions.add(project, "api", module)
         }
 
         Contributions.add(project, "compileOnly", LOMBOK)
@@ -87,27 +88,53 @@ abstract class AuthorPlugin(private val kind: Kind) : Plugin<Project> {
         Contributions.add(project, "testCompileOnly", LOMBOK)
         Contributions.add(project, "testAnnotationProcessor", LOMBOK)
 
-        project.dependencies.add("compileOnly", "io.iridium4j:iridium-codegen")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-codegen")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-core")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-event")
-        project.dependencies.add("annotationProcessor", "io.iridium4j:iridium-config")
-        for (module in frameworkModules) {
-            project.dependencies.add("annotationProcessor", module)
+        Contributions.add(project, "compileOnly", FrameworkProcessors.CODEGEN)
+        Contributions.add(project, "testCompileOnly", FrameworkProcessors.CODEGEN)
+
+        val baseProcessors = FrameworkProcessors.coordinates(names = FrameworkProcessors.CORE_NAMES) + frameworkModules
+        for (processor in baseProcessors) {
+            Contributions.add(project, "annotationProcessor", processor)
+            Contributions.add(project, "testAnnotationProcessor", processor)
+        }
+
+        for (processor in spec.processors.get()) {
+            Contributions.add(project, "testAnnotationProcessor", processor)
+        }
+
+        if (spec.mirrorProcessor.get()) {
+            val testAp = project.configurations.findByName("testAnnotationProcessor")
+            val alreadySelf = testAp?.dependencies?.any { dependency ->
+                dependency is ProjectDependency && dependency.path == project.path
+            } == true
+            if (!alreadySelf) {
+                project.dependencies.add("testAnnotationProcessor", project)
+            }
+        }
+
+        project.tasks.named("compileTestJava", JavaCompile::class.java).configure {
+            val scopeArg = "-Airidium.codegen.scope=test"
+            if (scopeArg !in options.compilerArgs) {
+                options.compilerArgs.add(scopeArg)
+            }
         }
     }
 
     private fun frameworkModules(spec: AuthorSpec): List<String> {
-        return when (spec.provides.orNull) {
-            Slots.JSON, Slots.XML -> listOf("io.iridium4j:iridium-serialization")
-            Slots.WEB_SERVER -> listOf("io.iridium4j:iridium-web")
-            Slots.WEBSOCKET -> listOf("io.iridium4j:iridium-ws")
-            else -> if (kind == Kind.EXTENSION) {
-                listOf("io.iridium4j:iridium-web", "io.iridium4j:iridium-serialization")
-            } else {
-                emptyList()
-            }
+        val modules = LinkedHashSet<String>()
+        val provided = spec.provides.orNull
+        val providedModule = FrameworkProcessors.forSlot(provided)
+        if (providedModule != null) {
+            modules.add(providedModule)
+        } else if (kind == Kind.EXTENSION) {
+            modules.add("io.iridium4j:iridium-web")
+            modules.add("io.iridium4j:iridium-serialization")
+            modules.add("io.iridium4j:iridium-validation")
         }
+
+        for (slot in spec.requires.get()) {
+            FrameworkProcessors.forSlot(slot)?.let(modules::add)
+        }
+        return modules.toList()
     }
 
     private fun specName(): String {
